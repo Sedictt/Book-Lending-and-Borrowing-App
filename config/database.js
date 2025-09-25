@@ -68,6 +68,9 @@ const transaction = async (callback) => {
 
 module.exports = {
     pool,
+    // Hand out a pooled connection when code needs connection.execute(...)
+    // Remember to call connection.end() or connection.release() after use.
+    getConnection: async () => pool.getConnection(),
     testConnection,
     executeQuery,
     getOne,
