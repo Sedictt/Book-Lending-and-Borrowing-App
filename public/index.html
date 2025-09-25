@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLV BookSwap - Peer-to-Peer Book Exchange</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="loading-text">PLV BookSwap</div>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-book-open"></i>
+                <span>PLV BookSwap</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link active" data-section="home">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#books" class="nav-link" data-section="books">
+                    <i class="fas fa-book"></i>
+                    <span>Books</span>
+                </a>
+                <a href="#transactions" class="nav-link" data-section="transactions">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#profile" class="nav-link" data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="#notifications" class="nav-link" data-section="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                    <span class="notification-badge" id="notification-badge">0</span>
+                </a>
+            </div>
+            <div class="nav-auth" id="nav-auth">
+                <button class="btn btn-outline" id="login-btn">Login</button>
+                <button class="btn btn-primary" id="register-btn">Register</button>
+            </div>
+            <div class="nav-user hidden" id="nav-user">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-dropdown" id="user-dropdown">
+                    <div class="dropdown-item" id="profile-link">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </div>
+                    <div class="dropdown-item" id="settings-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home-section" class="section active">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1 class="hero-title">
+                            Share Knowledge,<br>
+                            <span class="gradient-text">Build Community</span>
+                        </h1>
+                        <p class="hero-description">
+                            PLV BookSwap connects students through book sharing. Lend your books, borrow what you need, and build a trusted academic community.
+                        </p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary btn-large" id="get-started-btn">
+                                <i class="fas fa-rocket"></i>
+                                Get Started
+                            </button>
+                            <button class="btn btn-outline btn-large" id="browse-books-btn">
+                                <i class="fas fa-search"></i>
+                                Browse Books
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="floating-card card-1">
+                            <i class="fas fa-book"></i>
+                            <span>Mathematics</span>
+                        </div>
+                        <div class="floating-card card-2">
+                            <i class="fas fa-laptop-code"></i>
+                            <span>Programming</span>
+                        </div>
+                        <div class="floating-card card-3">
+                            <i class="fas fa-calculator"></i>
+                            <span>Accounting</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="container">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="total-users">0</div>
+                                <div class="stat-label">Active Users</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="total-books">0</div>
+                                <div class="stat-label">Books Available</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="total-transactions">0</div>
+                                <div class="stat-label">Successful Exchanges</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="avg-rating">0.0</div>
+                                <div class="stat-label">Average Rating</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Books Section -->
+        <section id="books-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Available Books</h2>
+                    <button class="btn btn-primary" id="add-book-btn">
+                        <i class="fas fa-plus"></i>
+                        Add Book
+                    </button>
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="search-filters">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="book-search" placeholder="Search books by title, author, or course...">
+                    </div>
+                    <div class="filters">
+                        <select id="program-filter" class="filter-select">
+                            <option value="">All Programs</option>
+                            <option value="BSIT">BS Information Technology</option>
+                            <option value="BSA">BS Accountancy</option>
+                            <option value="BSED">BS Education</option>
+                            <option value="BSENG">BS Engineering</option>
+                        </select>
+                        <select id="condition-filter" class="filter-select">
+                            <option value="">All Conditions</option>
+                            <option value="excellent">Excellent</option>
+                            <option value="good">Good</option>
+                            <option value="fair">Fair</option>
+                        </select>
+                        <select id="availability-filter" class="filter-select">
+                            <option value="">All Books</option>
+                            <option value="available">Available</option>
+                            <option value="borrowed">Borrowed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Books Grid -->
+                <div class="books-grid" id="books-grid">
+                    <!-- Books will be loaded dynamically -->
+                </div>
+
+                <!-- Load More -->
+                <div class="load-more-container">
+                    <button class="btn btn-outline" id="load-more-books">
+                        <i class="fas fa-chevron-down"></i>
+                        Load More Books
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Section -->
+        <section id="transactions-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">My Transactions</h2>
+                    <div class="transaction-tabs">
+                        <button class="tab-btn active" data-tab="borrowing">Borrowing</button>
+                        <button class="tab-btn" data-tab="lending">Lending</button>
+                        <button class="tab-btn" data-tab="history">History</button>
+                    </div>
+                </div>
+
+                <div class="transactions-content">
+                    <div class="tab-content active" id="borrowing-tab">
+                        <div class="transactions-list" id="borrowing-list">
+                            <!-- Borrowing transactions will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="tab-content" id="lending-tab">
+                        <div class="transactions-list" id="lending-list">
+                            <!-- Lending transactions will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="tab-content" id="history-tab">
+                        <div class="transactions-list" id="history-list">
+                            <!-- Transaction history will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile-section" class="section">
+            <div class="container">
+                <div class="profile-content">
+                    <div class="profile-sidebar">
+                        <div class="profile-card">
+                            <div class="profile-avatar">
+                                <img id="profile-image" src="/uploads/profiles/default.png" alt="Profile">
+                                <button class="avatar-edit" id="edit-avatar">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                            <div class="profile-info">
+                                <h3 id="profile-name">Loading...</h3>
+                                <p id="profile-email">Loading...</p>
+                                <div class="profile-stats">
+                                    <div class="stat">
+                                        <span class="stat-value" id="user-books">0</span>
+                                        <span class="stat-label">Books</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-value" id="user-transactions">0</span>
+                                        <span class="stat-label">Transactions</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-value" id="user-rating">0.0</span>
+                                        <span class="stat-label">Rating</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-main">
+                        <div class="profile-tabs">
+                            <button class="tab-btn active" data-tab="info">Personal Info</button>
+                            <button class="tab-btn" data-tab="books">My Books</button>
+                            <button class="tab-btn" data-tab="reviews">Reviews</button>
+                            <button class="tab-btn" data-tab="settings">Settings</button>
+                        </div>
+                        <div class="profile-tab-content">
+                            <!-- Profile content will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notifications Section -->
+        <section id="notifications-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Notifications</h2>
+                    <button class="btn btn-outline" id="mark-all-read">
+                        <i class="fas fa-check-double"></i>
+                        Mark All Read
+                    </button>
+                </div>
+                <div class="notifications-list" id="notifications-list">
+                    <!-- Notifications will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Login to PLV BookSwap</h3>
+                <button class="modal-close" data-modal="login-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">PLV Email</label>
+                        <input type="email" id="login-email" name="email" placeholder="your.email@plv.edu.ph" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                </form>
+                <div class="modal-footer">
+                    <p>Don't have an account? <a href="#" id="switch-to-register">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Join PLV BookSwap</h3>
+                <button class="modal-close" data-modal="register-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="register-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register-firstname">First Name</label>
+                            <input type="text" id="register-firstname" name="firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-lastname">Last Name</label>
+                            <input type="text" id="register-lastname" name="lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">PLV Email</label>
+                        <input type="email" id="register-email" name="email" placeholder="your.email@plv.edu.ph" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-student-id">Student ID</label>
+                        <input type="text" id="register-student-id" name="student_id" placeholder="e.g., 2021-00123" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-program">Program</label>
+                        <select id="register-program" name="program" required>
+                            <option value="">Select your program</option>
+                            <option value="BSIT">BS Information Technology</option>
+                            <option value="BSA">BS Accountancy</option>
+                            <option value="BSED">BS Education</option>
+                            <option value="BSENG">BS Engineering</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register-password">Password</label>
+                            <input type="password" id="register-password" name="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-confirm-password">Confirm Password</label>
+                            <input type="password" id="register-confirm-password" name="confirm_password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-user-plus"></i>
+                        Register
+                    </button>
+                </form>
+                <div class="modal-footer">
+                    <p>Already have an account? <a href="#" id="switch-to-login">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Verification Modal -->
+    <div class="modal" id="otp-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Verify Your Email</h3>
+            </div>
+            <div class="modal-body">
+                <p>We've sent a verification code to your PLV email address. Please enter it below:</p>
+                <form id="otp-form">
+                    <div class="form-group">
+                        <label for="otp-code">Verification Code</label>
+                        <input type="text" id="otp-code" name="otp" placeholder="Enter 6-digit code" maxlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-check"></i>
+                        Verify Email
+                    </button>
+                </form>
+                <div class="modal-footer">
+                    <p>Didn't receive the code? <a href="#" id="resend-otp">Resend OTP</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div class="modal" id="add-book-modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Add New Book</h3>
+                <button class="modal-close" data-modal="add-book-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="add-book-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-title">Book Title</label>
+                            <input type="text" id="book-title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-author">Author</label>
+                            <input type="text" id="book-author" name="author" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-isbn">ISBN (Optional)</label>
+                            <input type="text" id="book-isbn" name="isbn">
+                        </div>
+                        <div class="form-group">
+                            <label for="book-edition">Edition</label>
+                            <input type="text" id="book-edition" name="edition">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-program">Program</label>
+                            <select id="book-program" name="program" required>
+                                <option value="">Select program</option>
+                                <option value="BSIT">BS Information Technology</option>
+                                <option value="BSA">BS Accountancy</option>
+                                <option value="BSED">BS Education</option>
+                                <option value="BSENG">BS Engineering</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-course-code">Course Code</label>
+                            <input type="text" id="book-course-code" name="course_code" placeholder="e.g., IT101">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-condition">Condition</label>
+                            <select id="book-condition" name="condition" required>
+                                <option value="">Select condition</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-min-credit">Minimum Credit Required</label>
+                            <input type="number" id="book-min-credit" name="min_credit" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-description">Description</label>
+                        <textarea id="book-description" name="description" rows="3" placeholder="Additional details about the book..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-image">Book Image</label>
+                        <input type="file" id="book-image" name="image" accept="image/*">
+                        <div class="file-preview" id="book-image-preview"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-plus"></i>
+                        Add Book
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/books.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
