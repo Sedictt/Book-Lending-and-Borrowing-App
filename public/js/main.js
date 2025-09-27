@@ -100,7 +100,7 @@ class App {
 
     navigateToSection(sectionName) {
         // Check authentication for protected sections
-        const protectedSections = ['transactions', 'profile', 'notifications'];
+        const protectedSections = ['requests', 'transactions', 'profile', 'notifications'];
         if (protectedSections.includes(sectionName) && !authManager.requireAuth()) {
             return;
         }
@@ -145,6 +145,11 @@ class App {
             case 'books':
                 if (booksManager) {
                     await booksManager.loadBooks(true);
+                }
+                break;
+            case 'requests':
+                if (requestManager) {
+                    await requestManager.loadRequests();
                 }
                 break;
             case 'transactions':
@@ -284,26 +289,60 @@ class App {
         if (!authManager.isAuthenticated) return;
 
         try {
-            const [profile, stats] = await Promise.all([
-                api.getProfile(),
-                api.getUserStats()
-            ]);
-
-            this.renderProfile(profile, stats);
+            const profileData = await api.get('/auth/profile');
+            this.renderProfile(profileData.user, profileData.stats);
         } catch (error) {
             console.error('Failed to load profile:', error);
+            // Fallback to basic user data
+            const user = authManager.getCurrentUser();
+            if (user) {
+                this.renderProfile(user, { books_count: 0, transactions_count: 0, average_rating: 0, credits: 100 });
+            }
         }
     }
 
     renderProfile(profile, stats) {
+        // Use profile data if available, fallback to current user
+        const userData = profile || authManager.getCurrentUser();
+        if (!userData) return;
+
+        // Update profile header information
+        const profileName = document.getElementById('profile-name');
+        const profileEmail = document.getElementById('profile-email');
+        const profileStudentId = document.getElementById('profile-student-id');
+        const profileProgram = document.getElementById('profile-program');
+        const verificationBadge = document.getElementById('verification-badge');
+
+        if (profileName) profileName.textContent = `${userData.firstname} ${userData.lastname}`;
+        if (profileEmail) profileEmail.textContent = userData.email;
+        if (profileStudentId) profileStudentId.textContent = `Student ID: ${userData.student_id}`;
+        if (profileProgram) profileProgram.textContent = userData.program;
+
+        // Update verification badge
+        if (verificationBadge) {
+            const isVerified = userData.is_verified !== undefined ? userData.is_verified : true;
+            verificationBadge.className = `verification-badge ${isVerified ? 'verified' : 'unverified'}`;
+            verificationBadge.innerHTML = `
+                <i class="fas fa-${isVerified ? 'check-circle' : 'exclamation-triangle'}"></i>
+                <span>${isVerified ? 'Verified' : 'Not Verified'}</span>
+            `;
+        }
+
+        // Update credits
+        const userCredits = document.getElementById('user-credits');
+        if (userCredits) {
+            const credits = userData.credits || stats.credits || 100;
+            this.animateNumber(userCredits, credits);
+        }
+
         // Update profile stats
         const userBooks = document.getElementById('user-books');
         const userTransactions = document.getElementById('user-transactions');
         const userRating = document.getElementById('user-rating');
 
-        if (userBooks) userBooks.textContent = stats.books_count || 0;
-        if (userTransactions) userTransactions.textContent = stats.transactions_count || 0;
-        if (userRating) userRating.textContent = (stats.average_rating || 0).toFixed(1);
+        if (userBooks) this.animateNumber(userBooks, stats.books_count || 0);
+        if (userTransactions) this.animateNumber(userTransactions, stats.transactions_count || 0);
+        if (userRating) this.animateNumber(userRating, stats.average_rating || 0, 1);
 
         // Setup profile tabs
         this.setupProfileTabs();
@@ -342,6 +381,7 @@ class App {
                 break;
             case 'settings':
                 tabContent.innerHTML = this.getSettingsTab();
+                this.setupSettingsEventListeners();
                 break;
         }
     }
@@ -398,9 +438,62 @@ class App {
     }
 
     getSettingsTab() {
+        const user = authManager.getCurrentUser();
+        const isVerified = user ? true : false; // Assume verified if logged in
+        
         return `
             <div class="settings-content">
                 <h3>Account Settings</h3>
+                
+                <div class="settings-section">
+                    <h4>Account Verification</h4>
+                    <div class="verification-status">
+                        <div class="status-indicator ${isVerified ? 'verified' : 'unverified'}">
+                            <i class="fas fa-${isVerified ? 'check-circle' : 'exclamation-triangle'}"></i>
+                            <span>${isVerified ? 'Account Verified' : 'Account Not Verified'}</span>
+                        </div>
+                        <p class="status-description">
+                            ${isVerified 
+                                ? 'Your account has been successfully verified. You can re-verify using a different method if needed.'
+                                : 'Please verify your account to access all features and build trust with other users.'
+                            }
+                        </p>
+                    </div>
+                    
+                    <div class="verification-actions">
+                        <button class="btn btn-primary" id="reverify-account">
+                            <i class="fas fa-shield-alt"></i>
+                            ${isVerified ? 'Re-verify Account' : 'Verify Account'}
+                        </button>
+                        ${isVerified ? `
+                            <button class="btn btn-outline" id="change-verification-method">
+                                <i class="fas fa-exchange-alt"></i>
+                                Change Verification Method
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="verification-methods-info">
+                        <h5>Available Verification Methods:</h5>
+                        <div class="method-list">
+                            <div class="method-item">
+                                <i class="fas fa-envelope"></i>
+                                <div class="method-details">
+                                    <strong>Email OTP</strong>
+                                    <span>Quick verification via email code</span>
+                                </div>
+                            </div>
+                            <div class="method-item">
+                                <i class="fas fa-id-card"></i>
+                                <div class="method-details">
+                                    <strong>Document Verification</strong>
+                                    <span>Upload COR or School ID for secure verification</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="settings-section">
                     <h4>Notifications</h4>
                     <label class="toggle">
@@ -412,6 +505,7 @@ class App {
                         <span>Transaction updates</span>
                     </label>
                 </div>
+                
                 <div class="settings-section">
                     <h4>Privacy</h4>
                     <label class="toggle">
@@ -421,6 +515,38 @@ class App {
                 </div>
             </div>
         `;
+    }
+
+    setupSettingsEventListeners() {
+        // Re-verify account button
+        const reverifyBtn = document.getElementById('reverify-account');
+        if (reverifyBtn) {
+            reverifyBtn.addEventListener('click', () => {
+                this.handleReverifyAccount();
+            });
+        }
+
+        // Change verification method button
+        const changeMethodBtn = document.getElementById('change-verification-method');
+        if (changeMethodBtn) {
+            changeMethodBtn.addEventListener('click', () => {
+                this.handleChangeVerificationMethod();
+            });
+        }
+    }
+
+    handleReverifyAccount() {
+        // Set pending email for verification flow
+        const user = authManager.getCurrentUser();
+        if (user) {
+            authManager.pendingEmail = user.email;
+            authManager.openModal('verification-choice-modal');
+        }
+    }
+
+    handleChangeVerificationMethod() {
+        // Same as re-verify but with different messaging
+        this.handleReverifyAccount();
     }
 
     async loadNotifications() {

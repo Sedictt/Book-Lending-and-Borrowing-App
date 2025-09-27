@@ -1,7 +1,9 @@
 // PLV BookSwap - API Client Utilities
 class API {
     constructor() {
-        this.baseURL = window.location.origin + '/api';
+        const origin = window.location.origin || '';
+        const isHttp = /^https?:\/\//i.test(origin);
+        this.baseURL = (isHttp ? origin : 'http://localhost:3000') + '/api';
         this.token = localStorage.getItem('token');
     }
 

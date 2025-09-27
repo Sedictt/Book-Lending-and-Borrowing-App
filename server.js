@@ -15,11 +15,18 @@ app.use(helmet({
     contentSecurityPolicy: false, // Disable for development
 }));
 
-// Rate limiting
+// Rate limiting - More permissive for development
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
-    message: 'Too many requests from this IP, please try again later.'
+    max: process.env.NODE_ENV === 'production' ? 100 : 1000, // Higher limit for development
+    message: 'Too many requests from this IP, please try again later.',
+    skip: (req) => {
+        // Skip rate limiting for health checks and static files in development
+        if (process.env.NODE_ENV !== 'production') {
+            return req.path === '/api/health' || req.path.startsWith('/uploads/') || req.path.startsWith('/css/') || req.path.startsWith('/js/');
+        }
+        return false;
+    }
 });
 app.use(limiter);
 
@@ -43,7 +50,9 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/books', require('./routes/books'));
 app.use('/api/transactions', require('./routes/transactions'));
 app.use('/api/feedback', require('./routes/feedback'));
+app.use('/api/chats', require('./routes/chats'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/verification', require('./routes/verification'));
 app.use('/api/stats', require('./routes/stats'));
 
 // Serve main application
@@ -56,7 +65,7 @@ app.get('/api/health', (req, res) => {
     res.json({ 
         status: 'OK', 
         timestamp: new Date().toISOString(),
-        service: 'PLV Book Exchange API'
+        service: 'Booqy API'
     });
 });
 
@@ -91,7 +100,7 @@ const startServer = async () => {
         }
 
         app.listen(PORT, () => {
-            console.log(`🚀 PLV Book Exchange Server running on port ${PORT}`);
+            console.log(`🚀 Booqy Server running on port ${PORT}`);
             console.log(`📚 Access the application at: http://localhost:${PORT}`);
             console.log(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
         });

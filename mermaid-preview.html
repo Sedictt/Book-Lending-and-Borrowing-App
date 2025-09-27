@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booqy System Diagrams - Mermaid Preview</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .diagram-section {
+            margin-bottom: 60px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 40px;
+        }
+        
+        .diagram-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .diagram-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .diagram-container {
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .mermaid {
+            text-align: center;
+        }
+        
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .toc li {
+            padding: 5px 0;
+        }
+        
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Booqy System Architecture</h1>
+            <p>Interactive Mermaid Diagrams - Smart Academic Book Exchange Platform</p>
+        </div>
+        
+        <div class="content">
+            <div class="toc">
+                <h3>📋 Table of Contents</h3>
+                <ul>
+                    <li><a href="#system-overview">🏗️ System Overview</a></li>
+                    <li><a href="#transaction-states">🔄 Transaction State Diagram</a></li>
+                    <li><a href="#credit-system">💰 Credit System Flow</a></li>
+                    <li><a href="#security">🔐 Security & Authentication</a></li>
+                    <li><a href="#realtime-updates">📱 Real-Time Updates</a></li>
+                </ul>
+            </div>
+
+            <div class="diagram-section" id="system-overview">
+                <h2 class="diagram-title">🏗️ System Overview</h2>
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart TD
+  %% MAIN SYSTEM ARCHITECTURE
+  subgraph BOOQY["🎯 BOOQY SYSTEM"]
+    direction TB    
+    A1["🎨 Frontend<br/>(HTML/CSS/JS)<br/>Modern UI, Animations"]
+    A2["⚙️ Backend<br/>(Node.js/Express)<br/>REST API, Auth, Business Logic"]
+    A3["🗄️ Database<br/>(MySQL)<br/>Users, Books, Transactions"]
+  end
+
+  A1 <-->|"HTTP/REST API"| A2
+  A2 <-->|"SQL Queries"| A3
+
+  %% USER AUTHENTICATION
+  subgraph AUTH["🔐 User Authentication"]
+    direction TB
+    B1["🏠 Landing Page"]
+    B2["📝 Register Modal"]
+    B3{"✅ Form Validation"}
+    B4["⚙️ Create User<br/>(Hash Password, Init 100 Credits)"]
+    B5{"🔍 Verification Method?"}
+    B6["📧 Email OTP"]
+    B7["📄 Document Upload<br/>(Admin Review)"]
+    B8["🎯 Dashboard Access"]
+    
+    B1 -->|"Click Register"| B2
+    B2 --> B3
+    B3 -->|"Valid"| B4
+    B4 --> B5
+    B5 -->|"Email OTP"| B6
+    B5 -->|"Document"| B7
+    B6 --> B8
+    B7 --> B8
+  end
+
+  %% BOOK MANAGEMENT
+  subgraph BOOKS["📚 Book Management"]
+    direction TB
+    C1["➕ Add Book Button"]
+    C2["📋 Book Form<br/>(Title, Author, ISBN, Condition, Image)"]
+    C3["💡 Auto Credit Suggestion<br/>(Excellent: 120, Good: 100, Fair: 80)"]
+    C4["💾 Save Book<br/>(Set Available Status)"]
+    C5["🔄 Refresh List + Toast"]
+    
+    C1 --> C2 --> C3 --> C4 --> C5
+  end
+
+  %% BORROWING / LENDING
+  subgraph BORROW["🤝 Borrowing & Lending"]
+    direction TB
+    D1["📖 Borrow Request"]
+    D2{"💰 Sufficient Credits?"}
+    D3["📝 Request Form<br/>(Reason, Contact, Pickup, Return Date)"]
+    D4["⏳ Create Transaction<br/>(Status: Pending)"]
+    D5["👤 Lender Reviews"]
+    D6{"✅❌ Approve or Reject?"}
+    D7["✅ Approve<br/>(Create Chat, Notify)"]
+    D8["❌ Reject<br/>(Store Reason, Notify)"]
+    D9["📦 Pickup<br/>(Mark as Borrowed)"]
+    D10["🔄 Return & Feedback"]
+    D11["⚠️ Insufficient Credits"]
+    
+    D1 --> D2
+    D2 -->|"No"| D11
+    D2 -->|"Yes"| D3 --> D4 --> D5 --> D6
+    D6 -->|"Approve"| D7 --> D9 --> D10
+    D6 -->|"Reject"| D8
+  end
+
+  %% SYSTEM LINKAGES & FLOW
+  A1 -.->|"User Interface"| AUTH
+  AUTH -.->|"Authenticated Users"| BOOKS
+  BOOKS -.->|"Book Requests"| BORROW
+
+  %% STYLING
+  classDef systemBox fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,color:#000
+  classDef processBox fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+  classDef dataBox fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+
+  class BOOQY systemBox
+  class AUTH,BOOKS,BORROW processBox
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagram-section" id="transaction-states">
+                <h2 class="diagram-title">🔄 Transaction State Diagram</h2>
+                <div class="diagram-container">
+                    <div class="mermaid">
+stateDiagram-v2
+    [*] --> Pending : Borrow Request Submitted
+    
+    Pending --> Approved : Lender Approves
+    Pending --> Rejected : Lender Rejects
+    
+    Approved --> Borrowed : Physical Pickup (Lender Confirms)
+    Borrowed --> Returned : Physical Return (Lender Processes)
+    
+    Returned --> Completed : Both Parties Submit Feedback
+    
+    Rejected --> [*] : End (Book Available Again)
+    Completed --> [*] : End (Archive Transaction)
+    
+    note right of Pending
+        Credit check passed
+        Max 3 active borrows
+    end note
+    
+    note right of Approved
+        Chat room created
+        Notifications sent
+    end note
+    
+    note right of Borrowed
+        Return countdown starts
+        Book unavailable
+    end note
+    
+    note right of Returned
+        Condition assessed
+        Timeliness recorded
+    end note
+    
+    note right of Completed
+        Credits updated
+        Book available again
+    end note
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagram-section" id="credit-system">
+                <h2 class="diagram-title">💰 Credit System Flow</h2>
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart TD
+    START([User Action]) --> EVENT{Event Type}
+    
+    EVENT -->|Feedback Received| FB[Feedback Processing]
+    EVENT -->|Book Returned| RT[Return Processing]
+    EVENT -->|Initial Registration| REG[Set Initial Credits: 100]
+    
+    FB --> FB_CALC{Rating Calculation}
+    FB_CALC -->|5 Stars| FB_5["+3 Credits"]
+    FB_CALC -->|4 Stars| FB_4["+1 Credit"]
+    FB_CALC -->|≤2 Stars| FB_2["-2 Credits"]
+    
+    RT --> RT_CALC{Return Assessment}
+    RT_CALC -->|On Time| RT_ON["+2 Credits"]
+    RT_CALC -->|Late| RT_LATE["-1 Credit/day (max -10)"]
+    RT_CALC -->|Excellent Condition| RT_EX["+1 Credit"]
+    RT_CALC -->|Damaged| RT_DMG["-5 Credits"]
+    
+    FB_5 --> UPDATE[Update User Credits]
+    FB_4 --> UPDATE
+    FB_2 --> UPDATE
+    RT_ON --> UPDATE
+    RT_LATE --> UPDATE
+    RT_EX --> UPDATE
+    RT_DMG --> UPDATE
+    REG --> UPDATE
+    
+    UPDATE --> LOG[Log Credit History]
+    LOG --> NOTIFY[Send Notification]
+    NOTIFY --> END([Credits Updated])
+    
+    %% Styling
+    classDef positive fill:#c8e6c9,stroke:#4caf50,stroke-width:2px
+    classDef negative fill:#ffcdd2,stroke:#f44336,stroke-width:2px
+    classDef neutral fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    
+    class FB_5,FB_4,RT_ON,RT_EX,REG positive
+    class FB_2,RT_LATE,RT_DMG negative
+    class UPDATE,LOG,NOTIFY neutral
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagram-section" id="security">
+                <h2 class="diagram-title">🔐 Security & Authentication Flow</h2>
+                <div class="diagram-container">
+                    <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant A as Auth API
+    participant DB as Database
+    participant M as Middleware
+    
+    Note over U,DB: Registration Process
+    U->>F: Fill Registration Form
+    F->>A: POST /auth/register
+    A->>DB: Check Email Uniqueness
+    A->>DB: Create User (Hash Password)
+    A->>A: Generate JWT Token
+    A->>F: Return Token + User Data
+    F->>F: Store Token (localStorage)
+    
+    Note over U,DB: Protected Request
+    U->>F: Navigate to Protected Page
+    F->>A: API Request + Authorization Header
+    A->>M: authenticateToken Middleware
+    M->>M: Verify JWT Signature
+    M->>M: Check Expiration
+    
+    alt Token Valid
+        M->>A: Continue to Route Handler
+        A->>DB: Execute Query
+        A->>F: Return Data
+        F->>U: Display Content
+    else Token Invalid/Expired
+        M->>F: 401 Unauthorized
+        F->>F: Clear Stored Token
+        F->>U: Redirect to Login
+    end
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagram-section" id="realtime-updates">
+                <h2 class="diagram-title">📱 Real-Time Updates Flow</h2>
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart LR
+    subgraph CLIENT["🎨 Frontend"]
+        UI[User Interface]
+        TIMER[30s Auto-Refresh Timer]
+        MANUAL[Manual Refresh Button]
+    end
+    
+    subgraph SERVER["⚙️ Backend"]
+        API["/api/transactions"]
+        NOTIF_API["/api/notifications"]
+        EVENTS[Event Triggers]
+    end
+    
+    subgraph DATABASE["🗄️ Database"]
+        TX_TABLE[(transactions)]
+        NOTIF_TABLE[(notifications)]
+    end
+    
+    %% Auto-refresh flow
+    TIMER -->|Every 30s| API
+    MANUAL -->|On Click| API
+    API --> TX_TABLE
+    TX_TABLE --> API
+    API -->|JSON Response| UI
+    
+    %% Notification flow
+    EVENTS -->|Status Change| NOTIF_API
+    NOTIF_API --> NOTIF_TABLE
+    NOTIF_API -->|Badge Update| UI
+    
+    %% Real-time updates
+    UI -->|Update All Tabs| UI
+    UI -->|Update Badges| UI
+    UI -->|Show Toast| UI
+    
+    %% Styling
+    classDef frontend fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef backend fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef database fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    
+    class CLIENT frontend
+    class SERVER backend
+    class DATABASE database
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35,
+                mirrorActors: true,
+                bottomMarginAdj: 1,
+                useMaxWidth: true
+            },
+            gitgraph: {
+                mainBranchName: 'main',
+                showCommitLabel: true,
+                showBranches: true,
+                rotateCommitLabel: true
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

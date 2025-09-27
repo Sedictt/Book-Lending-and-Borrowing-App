@@ -12,17 +12,18 @@ async function setupDatabase() {
         const connection = await mysql.createConnection({
             host: process.env.DB_HOST || 'localhost',
             user: process.env.DB_USER || 'root',
-            password: process.env.DB_PASSWORD || ''
+            password: process.env.DB_PASSWORD || '',
+            multipleStatements: true
         });
 
         console.log('✅ Connected to MySQL server');
 
         // Create database if it doesn't exist
-        await connection.execute(`CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME || 'plv_book_exchange'}`);
+        await connection.query(`CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME || 'plv_book_exchange'}`);
         console.log('✅ Database created/verified');
 
         // Use the database
-        await connection.execute(`USE ${process.env.DB_NAME || 'plv_book_exchange'}`);
+        await connection.query(`USE ${process.env.DB_NAME || 'plv_book_exchange'}`);
         console.log('✅ Using database:', process.env.DB_NAME || 'plv_book_exchange');
 
         // Read and execute schema
@@ -42,7 +43,8 @@ async function setupDatabase() {
         for (const statement of statements) {
             if (statement.trim()) {
                 try {
-                    await connection.execute(statement);
+                    // Use non-prepared query for DDL statements
+                    await connection.query(statement);
                 } catch (err) {
                     if (!err.message.includes('already exists')) {
                         console.log('Statement that failed:', statement.substring(0, 100) + '...');
@@ -61,7 +63,8 @@ async function setupDatabase() {
             host: process.env.DB_HOST || 'localhost',
             user: process.env.DB_USER || 'root',
             password: process.env.DB_PASSWORD || '',
-            database: process.env.DB_NAME || 'plv_book_exchange'
+            database: process.env.DB_NAME || 'plv_book_exchange',
+            multipleStatements: true
         });
 
         // Test a simple query

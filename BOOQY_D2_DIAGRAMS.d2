@@ -1,0 +1,408 @@
+# Booqy System Architecture - D2 Diagrams
+# Smart Academic Book Exchange Platform
+
+# System Overview
+title: |md
+  # 🎯 Booqy System Architecture
+  Smart Academic Book Exchange Platform
+|
+
+# Main System Components
+frontend: {
+  label: |md
+    🎨 **Frontend**
+    HTML/CSS/JS
+    Modern UI & Animations
+  |
+  style.fill: "#e3f2fd"
+  style.stroke: "#1976d2"
+}
+
+backend: {
+  label: |md
+    ⚙️ **Backend**
+    Node.js/Express
+    REST API & Auth
+  |
+  style.fill: "#f3e5f5"
+  style.stroke: "#7b1fa2"
+}
+
+database: {
+  label: |md
+    🗄️ **Database**
+    MySQL
+    Users, Books, Transactions
+  |
+  style.fill: "#e8f5e8"
+  style.stroke: "#388e3c"
+}
+
+# System Connections
+frontend -> backend: HTTP/REST API
+backend -> database: SQL Queries
+
+# Authentication Flow
+auth: {
+  label: "🔐 User Authentication"
+  
+  landing: Landing Page
+  register: Register Modal
+  validation: Form Validation {shape: diamond}
+  create_user: |md
+    Create User
+    Hash Password
+    Init 100 Credits
+  |
+  verification: Verification Method? {shape: diamond}
+  email_otp: 📧 Email OTP
+  document: 📄 Document Upload
+  dashboard: 🎯 Dashboard Access
+  
+  landing -> register: Click Register
+  register -> validation
+  validation -> create_user: Valid
+  validation -> register: Invalid
+  create_user -> verification
+  verification -> email_otp: Email OTP
+  verification -> document: Document
+  email_otp -> dashboard
+  document -> dashboard
+  
+  style.fill: "#fff3e0"
+  style.stroke: "#f57c00"
+}
+
+# Book Management (Complete CRUD)
+books: {
+  label: "📚 Book Management"
+  
+  # Add Book Flow
+  add_button: ➕ Add Book Button
+  book_form: |md
+    📋 Book Form
+    Title, Author, ISBN, Edition
+    Course Code, Subject, Condition
+    Description, Image Upload
+  |
+  credit_suggestion: |md
+    💡 Auto Credit Suggestion
+    Excellent: 120, Good: 100, Fair: 80
+    Manual Override (50-500 range)
+  |
+  save_book: |md
+    💾 Save Book
+    Ownership Validation
+    Set Available Status
+  |
+  
+  # Edit Book Flow
+  edit_button: ✏️ Edit Book (Owner Only)
+  edit_modal: |md
+    📝 Edit Modal
+    Pre-populated Form
+    Current Image Preview
+    Smart Credit Updates
+  |
+  update_book: |md
+    🔄 Update Book
+    Ownership Check
+    Field Validation
+  |
+  
+  # Browse Books Flow
+  browse_books: |md
+    🔍 Browse Books
+    Search & Filter
+    Credit Requirements Check
+    Visual Indicators
+  |
+  
+  add_button -> book_form -> credit_suggestion -> save_book
+  edit_button -> edit_modal -> update_book
+  browse_books -> add_button
+  browse_books -> edit_button
+  
+  style.fill: "#e8f5e8"
+  style.stroke: "#4caf50"
+}
+
+# Borrowing & Lending
+borrow: {
+  label: "🤝 Borrowing & Lending"
+  
+  request: 📖 Borrow Request
+  credits_check: Sufficient Credits? {shape: diamond}
+  request_form: |md
+    📝 Request Form
+    Reason, Contact
+    Pickup, Return Date
+  |
+  create_tx: |md
+    ⏳ Create Transaction
+    Status: Pending
+  |
+  lender_review: 👤 Lender Reviews
+  decision: Approve or Reject? {shape: diamond}
+  approve: |md
+    ✅ Approve
+    Create Chat, Notify
+  |
+  reject: |md
+    ❌ Reject
+    Store Reason, Notify
+  |
+  pickup: |md
+    📦 Pickup
+    Mark as Borrowed
+  |
+  return_feedback: 🔄 Return & Feedback
+  insufficient: ⚠️ Insufficient Credits
+  
+  request -> credits_check
+  credits_check -> insufficient: No
+  credits_check -> request_form: Yes
+  request_form -> create_tx -> lender_review -> decision
+  decision -> approve: Approve
+  decision -> reject: Reject
+  approve -> pickup -> return_feedback
+  
+  style.fill: "#f3e5f5"
+  style.stroke: "#9c27b0"
+}
+
+# Chat System
+chat: {
+  label: "💬 Integrated Chat"
+  
+  tx_approved: ✅ Transaction Approved
+  create_chat: |md
+    🏠 Auto-Create Chat Room
+    Linked to Transaction
+  |
+  messaging: |md
+    💬 Real-Time Messaging
+    Read Status, System Messages
+  |
+  report: 🚨 Report Functionality
+  
+  tx_approved -> create_chat -> messaging -> report
+  
+  style.fill: "#e1f5fe"
+  style.stroke: "#03a9f4"
+}
+
+# Feedback & Credits
+feedback: {
+  label: "⭐ Feedback & Credit System"
+  
+  book_returned: 📚 Book Returned
+  feedback_form: |md
+    📝 Feedback Form
+    Ratings + Notes
+  |
+  credit_adjust: |md
+    💰 Apply Credit Adjustments
+    Log History
+  |
+  completed: ✅ Transaction Completed
+  
+  book_returned -> feedback_form -> credit_adjust -> completed
+  
+  style.fill: "#fff8e1"
+  style.stroke: "#ffc107"
+}
+
+# Monitoring Dashboard (Real-Time Updates)
+monitor: {
+  label: "📊 Monitoring & Dashboard"
+  
+  # Real-Time System
+  auto_refresh: |md
+    🔄 Auto-Refresh (30s)
+    Only when section visible
+    Memory management
+  |
+  manual_refresh: |md
+    🔘 Manual Refresh Button
+    Loading animations
+    Success/Error toasts
+  |
+  last_update: |md
+    ⏰ Last Update Indicator
+    Real-time timestamp
+    User awareness
+  |
+  
+  # Monitoring Tabs
+  active: |md
+    🔄 Active Transactions
+    Approved, Borrowed status
+    Mark borrowed, Process return
+  |
+  pending: |md
+    ⏳ Pending Feedback
+    Returned status
+    Submit feedback forms
+  |
+  completed_tab: |md
+    ✅ Completed History
+    View-only archive
+    Transaction details
+  |
+  overdue: |md
+    ⚠️ Overdue Books
+    Past due dates
+    Escalation actions
+  |
+  
+  auto_refresh -> active
+  auto_refresh -> pending
+  auto_refresh -> completed_tab
+  auto_refresh -> overdue
+  manual_refresh -> auto_refresh
+  last_update -> manual_refresh
+  
+  style.fill: "#f1f8e9"
+  style.stroke: "#689f38"
+}
+
+# Notification System
+notifications: {
+  label: "🔔 Notification System"
+  
+  triggers: |md
+    ⚡ Event Triggers
+    Request, Approve
+    Borrow, Return, Chat
+  |
+  create_notif: 💾 Create Notification Record
+  frontend_update: |md
+    🎯 Frontend Updates
+    Badge, Toast, List
+  |
+  user_click: 👆 User Clicks → Navigate
+  
+  triggers -> create_notif -> frontend_update -> user_click
+  
+  style.fill: "#fce4ec"
+  style.stroke: "#e91e63"
+}
+
+# Request Management System
+requests: {
+  label: "📋 Request Management"
+  
+  # Three-Tab Interface
+  incoming_tab: |md
+    📥 Incoming Requests
+    Lender reviews borrower requests
+    Detailed request cards
+    One-click approval/rejection
+  |
+  my_requests_tab: |md
+    📤 My Requests
+    Borrower tracks request status
+    Status indicators
+    Request history
+  |
+  active_chats_tab: |md
+    💬 Active Chats
+    Real-time messaging
+    Unread message counters
+    Transaction coordination
+  |
+  
+  # Badge System
+  badge_counts: |md
+    🔢 Badge Counts
+    Pending requests count
+    Unread messages count
+    Real-time updates
+  |
+  
+  incoming_tab -> badge_counts
+  my_requests_tab -> badge_counts
+  active_chats_tab -> badge_counts
+  
+  style.fill: "#e8eaf6"
+  style.stroke: "#3f51b5"
+}
+
+# Profile & Settings
+profile: {
+  label: "👤 Profile & Settings"
+  
+  profile_view: |md
+    👤 Profile View
+    Avatar, Credits display
+    Verification status badge
+    Activity statistics
+  |
+  settings_page: |md
+    ⚙️ Settings Page
+    Edit personal info
+    Change password
+    Notification preferences
+  |
+  verification_mgmt: |md
+    ✅ Verification Management
+    Re-verify account
+    Change verification method
+    Document upload
+  |
+  
+  profile_view -> settings_page
+  settings_page -> verification_mgmt
+  
+  style.fill: "#fce4ec"
+  style.stroke: "#e91e63"
+}
+
+# Admin & Moderation
+admin: {
+  label: "🛡️ Admin & Moderation"
+  
+  user_reports: |md
+    🚨 User Reports
+    Content moderation
+    Inappropriate behavior
+    Multiple report categories
+  |
+  admin_dashboard: |md
+    📋 Admin Dashboard
+    Review reported content
+    User behavior analysis
+    Moderation actions
+  |
+  moderation_actions: |md
+    ⚖️ Moderation Actions
+    Warnings, Suspensions
+    Permanent bans
+    User notifications
+  |
+  
+  user_reports -> admin_dashboard -> moderation_actions
+  
+  style.fill: "#ffebee"
+  style.stroke: "#f44336"
+}
+
+# System Flow Connections
+frontend -> auth: User Interface
+auth -> books: Authenticated Users
+auth -> profile: User Profile Access
+books -> borrow: Book Requests
+books -> requests: Request Management
+borrow -> chat: Approved Requests
+borrow -> feedback: Completed Transactions
+feedback -> monitor: Transaction Updates
+chat -> notifications: Messages & Events
+chat -> admin: Report System
+borrow -> notifications: Status Changes
+books -> notifications: Book Events
+requests -> notifications: Request Updates
+profile -> notifications: Profile Changes
+notifications -> monitor: Real-time Updates
+admin -> notifications: Admin Actions
+monitor -> requests: Badge Updates

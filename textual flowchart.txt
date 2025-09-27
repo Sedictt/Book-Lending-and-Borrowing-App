@@ -1,0 +1,1065 @@
+# BOOQY SYSTEM - COMPLETE TEXTUAL FLOWCHART
+# Smart Academic Book Exchange Platform
+# Following Standard Flowchart Conventions
+
+===============================================================================
+                          FLOWCHART SYMBOL LEGEND
+===============================================================================
+[OVAL]          = Start/End Terminal Points
+[RECTANGLE]     = Process/Action Steps
+{DIAMOND}       = Decision Points (Yes/No branches)
+[PARALLELOGRAM] = Input/Output Operations
+((CIRCLE))      = Off-Page Connectors
+[DOCUMENT]      = Document/Report Generation
+[CYLINDER]      = Database Operations
+
+===============================================================================
+                        MAIN SYSTEM FLOWCHART
+===============================================================================
+
+START: [New PLV Student Visits Booqy Platform]
+    |
+    v
+[Display registration form]
+[Show terms and conditions]
+    |
+    v
+INPUT: [User enters registration data:]
+       [- PLV Email Address (required)]
+       [- Password (required, min 8 chars)]
+       [- Confirm Password (required)]
+       [- Full Name (required, 2-50 chars)]
+       [- Student ID (required, PLV format)]
+       [- Phone Number (optional, valid format)]
+    |
+    v
+{Is email field empty?}
+    |                    |
+    YES                  NO
+    |                    |
+    v                    v
+[Display error:         {Does email match PLV domain pattern?}
+"Email is required"]         |                    |
+    |                        NO                   YES
+    |                        |                    |
+    |                        v                    v
+    |                   [Display error:      {Is email already registered?}
+    |                    "Must use PLV           |                    |
+    |                    email address"]         YES                  NO
+    |                        |                    |                    |
+    |                        |                    v                    v
+    |                        |               [Display error:      {Is password field empty?}
+    |                        |                "Email already          |                    |
+    |                        |                exists"]               YES                  NO
+    |                        |                    |                    |                    |
+    |                        |                    |                    v                    v
+    |                        |                    |               [Display error:      {Is password length >= 8?}
+    |                        |                    |                "Password               |                    |
+    |                        |                    |                required"]              NO                   YES
+    |                        |                    |                    |                    |                    |
+    |                        |                    |                    |                    v                    v
+    |                        |                    |                    |               [Display error:      {Do passwords match?}
+    |                        |                    |                    |                "Password too           |                    |
+    |                        |                    |                    |                short (min 8)"]        NO                   YES
+    |                        |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |               [Display error:      {Is full name field empty?}
+    |                        |                    |                    |                    |                "Passwords do           |                    |
+    |                        |                    |                    |                    |                not match"]             YES                  NO
+    |                        |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |                    |               [Display error:      {Is name length 2-50 chars?}
+    |                        |                    |                    |                    |                    |                "Name is               |                    |
+    |                        |                    |                    |                    |                    |                required"]              NO                   YES
+    |                        |                    |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |                    |                    |               [Display error:      {Is student ID field empty?}
+    |                        |                    |                    |                    |                    |                    |                "Name must be           |                    |
+    |                        |                    |                    |                    |                    |                    |                2-50 characters"]       YES                  NO
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |                    |                    |                    |               [Display error:      {Is student ID format valid?}
+    |                        |                    |                    |                    |                    |                    |                    |                "Student ID             |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                required"]              NO                   YES
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |                    |                    |                    |                    |               [Display error:      {Is phone number provided?}
+    |                        |                    |                    |                    |                    |                    |                    |                    |                "Invalid student        |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                ID format"]             YES                  NO
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    v                    v
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |               {Is phone format valid?}  [All validations passed]
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |               NO   |   YES              |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |   |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    v   v                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |               [Display error: [Continue]            |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                "Invalid phone     |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                format"]           |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |               |                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                    |---------------|                    |
+    |                        |                    |                    |                    |                    |                    |                    |                    |                    |                                    |                    |
+    |------------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+------------------------------------+
+                                                                                                                                                                                                                                         |
+                                                                                                                                                                                                                                         v
+                                                                                                                                                                                                                                    [Hash password using bcrypt]
+                                                                                                                                                                                                                                    [Generate unique user ID]
+                                                                                                                                                                                                                                    [Set initial credits: 100]
+                                                                                                                                                                                                                                    [Set verification status: Pending]
+                                                                                                                                                                                                                                    [Record registration timestamp]
+                                                                                                                                                                                                                                         |
+                                                                                                                                                                                                                                         v
+                                                                                                                                                                                                                                    [Save user data to database]
+                                                                                                                                                                                                                                         |
+                                                                                                                                                                                                                                         v
+                                                                                                                                                                                                                                    {Database save successful?}
+                                                                                                                                                                                                                                         |                    |
+                                                                                                                                                                                                                                         NO                   YES
+                                                                                                                                                                                                                                         |                    |
+                                                                                                                                                                                                                                         v                    v
+                                                                                                                                                                                                                                    [Display error:     [Display verification choice modal]
+                                                                                                                                                                                                                                     "Registration      [Show two options:]
+                                                                                                                                                                                                                                     failed. Try        [1. Email OTP Verification]
+                                                                                                                                                                                                                                     again later"]      [2. Document Upload Verification]
+                                                                                                                                                                                                                                         |                    |
+                                                                                                                                                                                                                                         |                    v
+                                                                                                                                                                                                                                         |               INPUT: [User selects verification method]
+                                                                                                                                                                                                                                         |                    |
+                                                                                                                                                                                                                                         |                    v
+                                                                                                                                                                                                                                         |               {Did user select Email OTP?}
+                                                                                                                                                                                                                                         |                    |                    |
+                                                                                                                                                                                                                                         |                    YES                  NO
+                                                                                                                                                                                                                                         |                    |                    |
+                                                                                                                                                                                                                                         |                    v                    v
+                                                                                                                                                                                                                                         |               [Generate 6-digit OTP]   [Display document upload form]
+                                                                                                                                                                                                                                         |               [Set OTP expiry: 10 min] [Show accepted formats:]
+                                                                                                                                                                                                                                         |               [Store OTP in database]  [JPG, PNG, PDF max 5MB]
+                                                                                                                                                                                                                                         |               [Send email with OTP]    [Student ID front/back required]
+                                                                                                                                                                                                                                         |                    |                    |
+                                                                                                                                                                                                                                         |                    v                    v
+                                                                                                                                                                                                                                         |               {Email sent successfully?} INPUT: [User uploads documents]
+                                                                                                                                                                                                                                         |                    |                    |
+                                                                                                                                                                                                                                         |               NO   |   YES              v
+                                                                                                                                                                                                                                         |                    |   |         {Are files uploaded?}
+                                                                                                                                                                                                                                         |                    v   |              |                    |
+                                                                                                                                                                                                                                         |               [Display error: |         NO                   YES
+                                                                                                                                                                                                                                         |                "Failed to    |         |                    |
+                                                                                                                                                                                                                                         |                send email"]  |         v                    v
+                                                                                                                                                                                                                                         |                    |         |    [Display error:      {Are file formats valid?}
+                                                                                                                                                                                                                                         |                    |         |     "Please upload         |                    |
+                                                                                                                                                                                                                                         |                    |         |     required files"]       NO                   YES
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |
+                                                                                                                                                                                                                                         |                    |         |         |                    v                    v
+                                                                                                                                                                                                                                         |                    |         |         |               [Display error:      {Are file sizes <= 5MB?}
+                                                                                                                                                                                                                                         |                    |         |         |                "Invalid file           |                    |
+                                                                                                                                                                                                                                         |                    |         |         |                format. Use             NO                   YES
+                                                                                                                                                                                                                                         |                    |         |         |                JPG/PNG/PDF"]           |                    |
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    v                    v
+                                                                                                                                                                                                                                         |                    |         |         |                    |               [Display error:      [Upload files to server]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                "File too large     [Generate unique filenames]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                (max 5MB)"]        [Store file paths in database]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    v
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |               {File upload successful?}
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |                    |
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |               NO   |   YES
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   |
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    v   v
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |               [Display error: [Create admin review task]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                "Upload failed"] [Set status: Pending Review]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   [Notify admin of new verification]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   |
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   v
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   [Display success message:]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   ["Documents uploaded successfully.
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |    Admin review in progress."]
+                                                                                                                                                                                                                                         |                    |         |         |                    |                    |                    |   |
+                                                                                                                                                                                                                                         |                    |         |         |--------------------+--------------------+--------------------+   |
+                                                                                                                                                                                                                                         |                    |         |                                                                         |
+                                                                                                                                                                                                                                         |                    |         v                                                                         |
+                                                                                                                                                                                                                                         |                    |    [Display OTP input form]                                                    |
+                                                                                                                                                                                                                                         |                    |    [Show 6-digit input fields]                                                |
+                                                                                                                                                                                                                                         |                    |    [Display countdown timer: 10:00]                                           |
+                                                                                                                                                                                                                                         |                    |    [Show resend option (disabled for 60s)]                                    |
+                                                                                                                                                                                                                                         |                    |         |                                                                         |
+                                                                                                                                                                                                                                         |                    |         v                                                                         |
+                                                                                                                                                                                                                                         |                    |    INPUT: [User enters 6-digit OTP]                                            |
+                                                                                                                                                                                                                                         |                    |         |                                                                         |
+                                                                                                                                                                                                                                         |                    |         v                                                                         |
+                                                                                                                                                                                                                                         |                    |    {Is OTP field empty?}                                                       |
+                                                                                                                                                                                                                                         |                    |         |                    |                                                |
+                                                                                                                                                                                                                                         |                    |         YES                  NO                                               |
+                                                                                                                                                                                                                                         |                    |         |                    |                                                |
+                                                                                                                                                                                                                                         |                    |         v                    v                                                |
+                                                                                                                                                                                                                                         |                    |    [Display error:      {Is OTP format valid (6 digits)?}                      |
+                                                                                                                                                                                                                                         |                    |     "Please enter           |                    |                           |
+                                                                                                                                                                                                                                         |                    |     OTP code"]              NO                   YES                          |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                           |
+                                                                                                                                                                                                                                         |                    |         |                    v                    v                           |
+                                                                                                                                                                                                                                         |                    |         |               [Display error:      {Has OTP expired?}                      |
+                                                                                                                                                                                                                                         |                    |         |                "Invalid OTP           |                    |          |
+                                                                                                                                                                                                                                         |                    |         |                format"]               YES                  NO         |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                    |          |
+                                                                                                                                                                                                                                         |                    |         |                    |                    v                    v          |
+                                                                                                                                                                                                                                         |                    |         |                    |               [Display error:      {Does OTP match stored value?}  |
+                                                                                                                                                                                                                                         |                    |         |                    |                "OTP has expired.       |                    |          |
+                                                                                                                                                                                                                                         |                    |         |                    |                Please request           NO                   YES        |
+                                                                                                                                                                                                                                         |                    |         |                    |                new one"]                |                    |          |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                    v                    v          |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |               [Display error:      [Mark OTP as used]     |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                "Incorrect OTP.     [Update user status:    |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                Please try again"]   Verified]              |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                    |           [Record verification time] |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                    |           [Delete used OTP]          |
+                                                                                                                                                                                                                                         |                    |         |                    |                    |                    |                    |                  |
+                                                                                                                                                                                                                                         |                    |         |--------------------+--------------------+--------------------+                    |                  |
+                                                                                                                                                                                                                                         |                    |                                                                                |                  |
+                                                                                                                                                                                                                                         |--------------------+                                                                                |                  |
+                                                                                                                                                                                                                                                                                                                                          |                  |
+                                                                                                                                                                                                                                                                                                                                          |------------------+
+                                                                                                                                                                                                                                                                                                                                                             |
+                                                                                                                                                                                                                                                                                                                                                             v
+                                                                                                                                                                                                                                                                                                                                                        ((Connector A: Verification Complete))
+                                         |
+                                         v
+                                [Grant dashboard access]
+                                [Set verification status: Verified]
+                                         |
+                                         v
+                              {MAIN DASHBOARD MENU}
+                    |              |              |              |
+               LIST BOOKS     BROWSE BOOKS   VIEW PROFILE    LOGOUT
+                    |              |              |              |
+                    v              v              v              v
+              ((Connector B))  ((Connector C))  [Display      [END]
+                                                profile page]
+                                                     |
+                                                     v
+                                               [Show credits,
+                                                stats, settings]
+                                                     |
+                                                     v
+                                               {Edit profile?}
+                                                     |
+                                                NO   |   YES
+                                                     |   |
+                                                     v   v
+                                               [Return to  [Open edit
+                                                dashboard]  modal]
+                                                     |   |
+                                                     |---+
+                                                         |
+                                                         v
+                                                   [Update profile]
+                                                         |
+                                                         v
+                                                   [Return to dashboard]
+
+===============================================================================
+                        BOOK LISTING PROCESS (Connector B)
+===============================================================================
+
+((Connector B: Book Listing Process))
+    |
+    v
+[Display book listing form]
+[Show required field indicators (*)]
+[Display photo upload guidelines]
+    |
+    v
+INPUT: [User enters book information:]
+       [- Title (required, 3-200 chars)]
+       [- Author (required, 2-100 chars)]
+       [- ISBN (optional, valid format)]
+       [- Edition (optional, 1-50 chars)]
+       [- Course Code (optional, 3-20 chars)]
+       [- Subject (required, selection from list)]
+       [- Description (optional, max 1000 chars)]
+    |
+    v
+{Is title field empty?}
+    |                    |
+    YES                  NO
+    |                    |
+    v                    v
+[Display error:         {Is title length 3-200 chars?}
+"Title is required"]         |                    |
+    |                        NO                   YES
+    |                        |                    |
+    |                        v                    v
+    |                   [Display error:      {Is author field empty?}
+    |                    "Title must be          |                    |
+    |                    3-200 characters"]      YES                  NO
+    |                        |                    |                    |
+    |                        |                    v                    v
+    |                        |               [Display error:      {Is author length 2-100 chars?}
+    |                        |                "Author is              |                    |
+    |                        |                required"]              NO                   YES
+    |                        |                    |                    |                    |
+    |                        |                    |                    v                    v
+    |                        |                    |               [Display error:      {Is ISBN provided?}
+    |                        |                    |                "Author must be         |                    |
+    |                        |                    |                2-100 characters"]      YES                  NO
+    |                        |                    |                    |                    |                    |
+    |                        |                    |                    |                    v                    v
+    |                        |                    |                    |               {Is ISBN format valid?}  {Is subject selected?}
+    |                        |                    |                    |                    |                    |                    |
+    |                        |                    |                    |               NO   |   YES              NO                   YES
+    |                        |                    |                    |                    |   |                    |                    |
+    |                        |                    |                    |                    v   v                    v                    v
+    |                        |                    |                    |               [Display error: [Continue]      [Display error:      [Continue to condition]
+    |                        |                    |                    |                "Invalid ISBN     |            "Please select
+    |                        |                    |                    |                format"]          |            subject"]
+    |                        |                    |                    |                    |               |                    |
+    |                        |                    |                    |                    |---------------|                    |
+    |                        |                    |                    |                                    |                    |
+    |------------------------+--------------------+--------------------+------------------------------------+--------------------+
+                                                                                                            |
+                                                                                                            v
+                                                                                                       INPUT: [Select book condition]
+                                                                                                              [Show condition descriptions:]
+                                                                                                              [Excellent: Like new, no damage]
+                                                                                                              [Good: Minor wear, fully functional]
+                                                                                                              [Fair: Noticeable wear, still usable]
+                                                                                                            |
+                                                                                                            v
+                                                                                                       {Is condition selected?}
+                                                                                                            |                    |
+                                                                                                            NO                   YES
+                                                                                                            |                    |
+                                                                                                            v                    v
+                                                                                                       [Display error:      INPUT: [Upload book photos]
+                                                                                                        "Please select           [Show upload requirements:]
+                                                                                                        book condition"]         [- At least 1 photo required]
+                                                                                                            |                    [- Max 5 photos allowed]
+                                                                                                            |                    [- JPG/PNG format only]
+                                                                                                            |                    [- Max 10MB per file]
+                                                                                                            |                    [- Clear, well-lit images]
+                                                                                                            |                    |
+                                                                                                            |                    v
+                                                                                                            |               {Are photos uploaded?}
+                                                                                                            |                    |                    |
+                                                                                                            |                    NO                   YES
+                                                                                                            |                    |                    |
+                                                                                                            |                    v                    v
+                                                                                                            |               [Display error:      {Are photo formats valid?}
+                                                                                                            |                "At least 1 photo      |                    |
+                                                                                                            |                is required"]          NO                   YES
+                                                                                                            |                    |                    |                    |
+                                                                                                            |                    |                    v                    v
+                                                                                                            |                    |               [Display error:      {Are photo sizes <= 10MB?}
+                                                                                                            |                    |                "Invalid format.        |                    |
+                                                                                                            |                    |                Use JPG/PNG only"]     NO                   YES
+                                                                                                            |                    |                    |                    |                    |
+                                                                                                            |                    |                    |                    v                    v
+                                                                                                            |                    |                    |               [Display error:      {Are <= 5 photos uploaded?}
+                                                                                                            |                    |                    |                "File too large        |                    |
+                                                                                                            |                    |                    |                (max 10MB per file)"]  NO                   YES
+                                                                                                            |                    |                    |                    |                    |                    |
+                                                                                                            |                    |                    |                    |                    v                    v
+                                                                                                            |                    |                    |                    |               [Display error:      [Upload photos to server]
+                                                                                                            |                    |                    |                    |                "Maximum 5 photos   [Generate unique filenames]
+                                                                                                            |                    |                    |                    |                allowed"]           [Create thumbnails]
+                                                                                                            |                    |                    |                    |                    |               [Store file paths]
+                                                                                                            |                    |                    |                    |                    |                    |
+                                                                                                            |                    |                    |                    |                    |                    v
+                                                                                                            |                    |                    |                    |                    |               {Photo upload successful?}
+                                                                                                            |                    |                    |                    |                    |                    |                    |
+                                                                                                            |                    |                    |                    |                    |               NO   |   YES
+                                                                                                            |                    |                    |                    |                    |                    |   |
+                                                                                                            |                    |                    |                    |                    |                    v   v
+                                                                                                            |                    |                    |                    |                    |               [Display error: [Auto-suggest credits]
+                                                                                                            |                    |                    |                    |                    |                "Upload failed.    [Based on condition:]
+                                                                                                            |                    |                    |                    |                    |                Try again"]       [Excellent: 120 credits]
+                                                                                                            |                    |                    |                    |                    |                    |           [Good: 100 credits]
+                                                                                                            |                    |                    |                    |                    |                    |           [Fair: 80 credits]
+                                                                                                            |                    |                    |                    |                    |                    |           [Show suggestion tooltip]
+                                                                                                            |                    |                    |                    |                    |                    |                    |
+                                                                                                            |--------------------+--------------------+--------------------+--------------------+--------------------+                    |
+                                                                                                                                                                                                                                     |
+                                                                                                                                                                                                                                     v
+                                                                                                                                                                                                                                INPUT: [Set credit requirements]
+                                                                                                                                                                                                                                       [Show range: 50-500 credits]
+                                                                                                                                                                                                                                       [Display current suggestion]
+                                                                                                                                                                                                                                       [Show credit tier explanations]
+                                                                                                                                                                                                                                     |
+                                                                                                                                                                                                                                     v
+                                                                                                                                                                                                                                {Is credit field empty?}
+                                                                                                                                                                                                                                     |                    |
+                                                                                                                                                                                                                                     YES                  NO
+                                                                                                                                                                                                                                     |                    |
+                                                                                                                                                                                                                                     v                    v
+                                                                                                                                                                                                                                [Display error:      {Is credit value numeric?}
+                                                                                                                                                                                                                                 "Credit requirement     |                    |
+                                                                                                                                                                                                                                 is required"]          NO                   YES
+                                                                                                                                                                                                                                     |                    |                    |
+                                                                                                                                                                                                                                     |                    v                    v
+                                                                                                                                                                                                                                     |               [Display error:      {Is credit value 50-500?}
+                                                                                                                                                                                                                                     |                "Please enter           |                    |
+                                                                                                                                                                                                                                     |                valid number"]          NO                   YES
+                                                                                                                                                                                                                                     |                    |                    |                    |
+                                                                                                                                                                                                                                     |                    |                    v                    v
+                                                                                                                                                                                                                                     |                    |               [Display error:      [Validate complete book data]
+                                                                                                                                                                                                                                     |                    |                "Credits must be      [Check for duplicate books]
+                                                                                                                                                                                                                                     |                    |                50-500 range"]        [Verify all required fields]
+                                                                                                                                                                                                                                     |                    |                    |                    |
+                                                                                                                                                                                                                                     |                    |                    |                    v
+                                                                                                                                                                                                                                     |                    |                    |               {Is book already listed by user?}
+                                                                                                                                                                                                                                     |                    |                    |                    |                    |
+                                                                                                                                                                                                                                     |                    |                    |               NO   |   YES
+                                                                                                                                                                                                                                     |                    |                    |                    |   |
+                                                                                                                                                                                                                                     |                    |                    |                    v   v
+                                                                                                                                                                                                                                     |                    |                    |               [Continue] [Display error:
+                                                                                                                                                                                                                                     |                    |                    |                    |    "You have already
+                                                                                                                                                                                                                                     |                    |                    |                    |    listed this book"]
+                                                                                                                                                                                                                                     |                    |                    |                    |    |
+                                                                                                                                                                                                                                     |--------------------+--------------------+--------------------+----+
+                                                                                                                                                                                                                                                                                  |
+                                                                                                                                                                                                                                                                                  v
+                                                                                                                                                                                                                                                                             [Generate unique book ID]
+                                                                                                                                                                                                                                                                             [Set book status: Available]
+                                                                                                                                                                                                                                                                             [Link to owner account]
+                                                                                                                                                                                                                                                                             [Record listing timestamp]
+                                                                                                                                                                                                                                                                             [Calculate visibility score]
+                                                                                                                                                                                                                                                                                  |
+                                                                                                                                                                                                                                                                                  v
+                                                                                                                                                                                                                                                                             [Save book data to database]
+                                                                                                                                                                                                                                                                                  |
+                                                                                                                                                                                                                                                                                  v
+                                                                                                                                                                                                                                                                             {Database save successful?}
+                                                                                                                                                                                                                                                                                  |                    |
+                                                                                                                                                                                                                                                                                  NO                   YES
+                                                                                                                                                                                                                                                                                  |                    |
+                                                                                                                                                                                                                                                                                  v                    v
+                                                                                                                                                                                                                                                                             [Display error:      [Display success toast:]
+                                                                                                                                                                                                                                                                              "Failed to save     ["Book listed successfully!"]
+                                                                                                                                                                                                                                                                              book. Try again"]   [Update user's book count]
+                                                                                                                                                                                                                                                                                  |               [Refresh book list display]
+                                                                                                                                                                                                                                                                                  |               [Send success notification]
+                                                                                                                                                                                                                                                                                  |                    |
+                                                                                                                                                                                                                                                                                  |--------------------+
+                                                                                                                                                                                                                                                                                                       |
+                                                                                                                                                                                                                                                                                                       v
+                                                                                                                                                                                                                                                                                                  [Return to main dashboard]
+
+===============================================================================
+                        BOOK BROWSING PROCESS (Connector C)
+===============================================================================
+
+((Connector C: Book Browsing Process))
+    |
+    v
+[Display book browsing interface]
+[Load available books from database]
+[Show search and filter options:]
+[- Search by title, author, ISBN]
+[- Filter by subject, condition, credits]
+[- Sort by: newest, credits (low-high), condition]
+    |
+    v
+INPUT: [User applies search/filter criteria (optional)]
+       [- Search text (optional, 2-100 chars)]
+       [- Subject filter (dropdown selection)]
+       [- Condition filter (checkboxes)]
+       [- Credit range filter (min-max sliders)]
+       [- Sort preference (dropdown)]
+    |
+    v
+{Are search criteria provided?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Display all          {Is search text length valid (2-100)?}
+ available books]           |                    |
+    |                      NO                   YES
+    |                      |                    |
+    |                      v                    v
+    |                 [Display error:      [Apply search filters]
+    |                  "Search text       [Query database with criteria]
+    |                  must be 2-100      [Sort results by preference]
+    |                  characters"]            |
+    |                      |                    v
+    |                      |               {Any books found?}
+    |                      |                    |                    |
+    |                      |                    NO                   YES
+    |                      |                    |                    |
+    |                      |                    v                    v
+    |                      |               [Display message:    [Display filtered results]
+    |                      |                "No books found     |
+    |                      |                matching criteria"] |
+    |                      |                    |                    |
+    |----------------------+--------------------+--------------------+
+                                               |
+                                               v
+                                          [Display book cards with:]
+                                          [- Book title, author, condition]
+                                          [- Credit requirement with icon]
+                                          [- Owner name and rating]
+                                          [- Book photos (thumbnail)]
+                                          [- Subject and course info]
+                                          [- Availability status]
+                                               |
+                                               v
+                                          INPUT: [User interacts with book card]
+                                               |
+                                               v
+                                          {Did user click borrow button?}
+                                               |                    |
+                                               NO                   YES
+                                               |                    |
+                                               v                    v
+                                          {Did user click view details?} [Check user eligibility]
+                                               |                    |
+                                               NO                   v
+                                               |               {Is user verified?}
+                                               v                    |                    |
+                                          [Continue browsing]      NO                   YES
+                                               |                    |                    |
+                                               |                    v                    v
+                                               |               [Display error:      {Does user have sufficient credits?}
+                                               |                "Please verify       |                    |
+                                               |                your account         NO                   YES
+                                               |                first"]              |                    |
+                                               |                    |                    v                    v
+                                               |                    |               [Display warning:    {Has user reached borrow limit?}
+                                               |                    |                "Insufficient       |                    |
+                                               |                    |                credits. You        YES                  NO
+                                               |                    |                need X credits      |                    |
+                                               |                    |                for this book"]     v                    v
+                                               |                    |                    |           [Display error:      {Is book still available?}
+                                               |                    |                    |            "You have reached   |                    |
+                                               |                    |                    |            maximum active      NO                   YES
+                                               |                    |                    |            borrows (3)"]       |                    |
+                                               |                    |                    |                |                    v                    v
+                                               |                    |                    |                |               [Display error:      [Open borrow request modal]
+                                               |                    |                    |                |                "Book is no        [Pre-fill book information]
+                                               |                    |                    |                |                longer available"] [Show book details]
+                                               |                    |                    |                |                    |               [Display form fields]
+                                               |                    |                    |                |                    |                    |
+                                               |--------------------+--------------------+----------------+--------------------+                    |
+                                                                                                                                                    v
+                                                                                                                                               INPUT: [Fill borrow request form]
+                                                                                                                                                      [- Message to lender (required, 10-500 chars)]
+                                                                                                                                                      [- Contact phone (required, valid format)]
+                                                                                                                                                      [- Pickup address (required, 10-200 chars)]
+                                                                                                                                                      [- Pickup method (dropdown: Campus/Delivery)]
+                                                                                                                                                      [- Preferred pickup time (datetime picker)]
+                                                                                                                                                      [- Expected return date (date picker)]
+                                                                                                                                                      [- Additional notes (optional, max 300 chars)]
+                                                                                                                                                    |
+                                                                                                                                                    v
+                                                                                                                                               {Is message field empty?}
+                                                                                                                                                    |                    |
+                                                                                                                                                    YES                  NO
+                                                                                                                                                    |                    |
+                                                                                                                                                    v                    v
+                                                                                                                                               [Display error:      {Is message length 10-500 chars?}
+                                                                                                                                                "Message to             |                    |
+                                                                                                                                                lender required"]       NO                   YES
+                                                                                                                                                    |                    |                    |
+                                                                                                                                                    |                    v                    v
+                                                                                                                                                    |               [Display error:      {Is phone field empty?}
+                                                                                                                                                    |                "Message must be        |                    |
+                                                                                                                                                    |                10-500 characters"]     YES                  NO
+                                                                                                                                                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    v                    v
+                                                                                                                                                    |                    |               [Display error:      {Is phone format valid?}
+                                                                                                                                                    |                    |                "Phone number           |                    |
+                                                                                                                                                    |                    |                required"]              NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |               [Display error:      {Is address field empty?}
+                                                                                                                                                    |                    |                    |                "Invalid phone          |                    |
+                                                                                                                                                    |                    |                    |                format"]               YES                  NO
+                                                                                                                                                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |               [Display error:      {Is address length 10-200 chars?}
+                                                                                                                                                    |                    |                    |                    |                "Pickup address         |                    |
+                                                                                                                                                    |                    |                    |                    |                required"]              NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |                    |               [Display error:      {Is pickup method selected?}
+                                                                                                                                                    |                    |                    |                    |                    |                "Address must be        |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                10-200 characters"]     NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |                    |                    |               [Display error:      {Is return date selected?}
+                                                                                                                                                    |                    |                    |                    |                    |                    |                "Please select           |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                pickup method"]         NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |               [Display error:      {Is return date >= tomorrow?}
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                "Return date            |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                required"]              NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |               [Display error:      {Is return date <= 30 days?}
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                "Return date must       |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                be tomorrow or later"]  NO                   YES
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                    v                    v
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |               [Display error:      [All validations passed]
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                "Maximum borrow         |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                period is 30 days"]    |
+                                                                                                                                                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |                    |
+                                                                                                                                                    |--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+
+                                                                                                                                                                                                                                                                                                                                                                      |
+                                                                                                                                                                                                                                                                                                                                                                      v
+                                                                                                                                                                                                                                                                                                                                                                 [Generate unique transaction ID]
+                                                                                                                                                                                                                                                                                                                                                                 [Create transaction record]
+                                                                                                                                                                                                                                                                                                                                                                 [Status: Pending]
+                                                                                                                                                                                                                                                                                                                                                                 [Temporarily reserve credits]
+                                                                                                                                                                                                                                                                                                                                                                 [Set book status: Requested]
+                                                                                                                                                                                                                                                                                                                                                                 [Record request timestamp]
+                                                                                                                                                                                                                                                                                                                                                                      |
+                                                                                                                                                                                                                                                                                                                                                                      v
+                                                                                                                                                                                                                                                                                                                                                                 [Save transaction to database]
+                                                                                                                                                                                                                                                                                                                                                                      |
+                                                                                                                                                                                                                                                                                                                                                                      v
+                                                                                                                                                                                                                                                                                                                                                                 {Database save successful?}
+                                                                                                                                                                                                                                                                                                                                                                      |                    |
+                                                                                                                                                                                                                                                                                                                                                                      NO                   YES
+                                                                                                                                                                                                                                                                                                                                                                      |                    |
+                                                                                                                                                                                                                                                                                                                                                                      v                    v
+                                                                                                                                                                                                                                                                                                                                                                 [Display error:      [Send notification to lender]
+                                                                                                                                                                                                                                                                                                                                                                  "Request failed.    [Create notification record]
+                                                                                                                                                                                                                                                                                                                                                                  Please try again"]  [Send email notification]
+                                                                                                                                                                                                                                                                                                                                                                      |               [Display success message:]
+                                                                                                                                                                                                                                                                                                                                                                      |               ["Request sent successfully!
+                                                                                                                                                                                                                                                                                                                                                                      |                You will be notified when
+                                                                                                                                                                                                                                                                                                                                                                      |                lender responds."]
+                                                                                                                                                                                                                                                                                                                                                                      |               [Update user's request count]
+                                                                                                                                                                                                                                                                                                                                                                      |               [Refresh book availability]
+                                                                                                                                                                                                                                                                                                                                                                      |                    |
+                                                                                                                                                                                                                                                                                                                                                                      |                    v
+                                                                                                                                                                                                                                                                                                                                                                      |               ((Connector D: Lender Review))
+                                                                                                                                                                                                                                                                                                                                                                      |
+                                                                                                                                                                                                                                                                                                                                                                      v
+                                                                                                                                                                                                                                                                                                                                                                 [Return to browse books]
+
+===============================================================================
+                        LENDER REVIEW PROCESS (Connector D)
+===============================================================================
+
+((Connector D: Lender Review Process))
+    |
+    v
+[Lender receives notification]
+[Display request details in dashboard]
+[Show borrower information and request message]
+    |
+    v
+{Lender decision: Approve or Reject?}
+    |                              |
+REJECT                        APPROVE
+    |                              |
+    v                              v
+INPUT: [Enter rejection reason]    [Approve request]
+    |                              [Update transaction status: Approved]
+    v                              |
+[Update transaction status:        v
+ Rejected]                    [Create chat room linked to transaction]
+[Return credits to borrower]       [Send notifications to both parties]
+[Set book status: Available]       |
+[Send rejection notification]      v
+    |                         ((Connector E: Coordination Phase))
+    v
+[Archive rejected transaction]
+    |
+    v
+[Return to lender dashboard]
+
+===============================================================================
+                        COORDINATION & PICKUP PROCESS (Connector E)
+===============================================================================
+
+((Connector E: Coordination Phase))
+    |
+    v
+[Both parties access chat room]
+[Display transaction details in chat]
+    |
+    v
+[Users coordinate via real-time messaging]
+[Discuss pickup location, time, and logistics]
+    |
+    v
+INPUT: [Confirm meeting arrangements]
+    |
+    v
+[Physical book handoff occurs]
+    |
+    v
+INPUT: [Lender confirms pickup completion]
+    |
+    v
+[Update transaction status: Borrowed]
+[Start return countdown timer]
+[Set due date (default: 2 weeks from pickup)]
+[Update both user dashboards]
+    |
+    v
+((Connector F: Return Monitoring))
+
+===============================================================================
+                        RETURN MONITORING PROCESS (Connector F)
+===============================================================================
+
+((Connector F: Return Monitoring))
+    |
+    v
+[System monitors return due date]
+[Send reminder notifications 3 days before due]
+[Send reminder notifications 1 day before due]
+    |
+    v
+{Is book returned on time?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Mark transaction       [Physical book return occurs]
+ as overdue]                |
+[Apply late penalties]      v
+[Send overdue          INPUT: [Lender processes return]
+ notifications]              [Assess book condition]
+[Escalate if needed]        |
+    |                       v
+    |                  [Update transaction status: Returned]
+    |                       |
+    |                       v
+    |                  ((Connector G: Feedback Phase))
+    |
+    |---> {Book eventually returned?}
+              |                    |
+              NO                   YES
+              |                    |
+              v                    |
+         [Continue escalation]     |
+         [Possible account         |
+          suspension]              |
+              |                    |
+              v                    |
+         [Admin intervention] -----|
+              |
+              v
+         ((Connector G: Feedback Phase))
+
+===============================================================================
+                        FEEDBACK & COMPLETION PROCESS (Connector G)
+===============================================================================
+
+((Connector G: Feedback Phase))
+    |
+    v
+[Open feedback forms for both parties]
+[Display transaction summary]
+    |
+    v
+INPUT: [Both parties submit ratings and reviews]
+       [Rate experience: 1-5 stars]
+       [Provide written feedback (optional)]
+       [Rate book condition]
+       [Rate communication]
+    |
+    v
+{Have both parties submitted feedback?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Send reminder          [Calculate credit adjustments]
+ notifications]         [Based on ratings and behavior:]
+[Wait for other         [- 5 stars: +3 credits]
+ party feedback]        [- 4 stars: +1 credit]
+    |                   [- ≤2 stars: -2 credits]
+    |                   [- On-time return: +2 credits]
+    |                   [- Late return: -1 credit/day]
+    |                   [- Excellent condition: +1 credit]
+    |                   [- Damaged book: -5 credits]
+    |                        |
+    |                        v
+    |                   [Apply credit changes to both accounts]
+    |                   [Log credit history with reasons]
+    |                        |
+    |                        v
+    |                   [Update user reputation scores]
+    |                   [Mark transaction as completed]
+    |                   [Set book status: Available]
+    |                        |
+    |                        v
+    |                   [Send completion notifications]
+    |                   [Update user statistics]
+    |                        |
+    |                        v
+    |                   [Archive completed transaction]
+    |                        |
+    |--------------------    |
+                             v
+                        [Return to main dashboard]
+                             |
+                             v
+                        {Continue using system?}
+                             |                    |
+                             YES                  NO
+                             |                    |
+                             v                    v
+                        [Return to main      [User logout]
+                         dashboard menu]          |
+                             |                    v
+                             |                   [END]
+                             |
+                             |---> Loop back to MAIN DASHBOARD MENU
+
+===============================================================================
+                        REAL-TIME UPDATE SYSTEM
+===============================================================================
+
+[PARALLEL PROCESS - Runs continuously]
+    |
+    v
+[30-second auto-refresh timer]
+    |
+    v
+{Is monitoring section visible?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Skip refresh]          [Fetch latest transaction data]
+    |                   [Update dashboard displays]
+    |                   [Update notification badges]
+    |                   [Update last refresh timestamp]
+    |                        |
+    |------------------------+
+                             |
+                             v
+                        [Continue monitoring loop]
+
+===============================================================================
+                        NOTIFICATION SYSTEM
+===============================================================================
+
+[EVENT TRIGGERS - Activated by system events]
+    |
+    v
+{What type of event occurred?}
+    |           |           |           |           |
+NEW REQUEST  APPROVAL   STATUS     CHAT MSG    OVERDUE
+    |           |       CHANGE        |           |
+    v           v           |         v           v
+[Create      [Create      [Create   [Create    [Create
+ request      approval     status    message    overdue
+ notification] notification] notif   notification] notification]
+    |           |           |         |           |
+    |           |           |         |           |
+    |           v           v         v           v
+    |      [Store in database and send to frontend]
+    |                       |
+    |                       v
+    |                  [Update notification badges]
+    |                  [Send email notifications if enabled]
+    |                  [Display toast messages]
+    |                       |
+    |-----------------------+
+                            |
+                            v
+                       [User clicks notification]
+                            |
+                            v
+                       [Navigate to relevant page]
+                       [Mark notification as read]
+
+===============================================================================
+                        ADMIN MODERATION SYSTEM
+===============================================================================
+
+[ADMIN DASHBOARD ACCESS]
+    |
+    v
+{Admin login verified?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Deny access]           [Display admin dashboard]
+    |                        |
+    v                        v
+[Return to login]       [Show pending verifications]
+                        [Show user reports]
+                        [Show system analytics]
+                             |
+                             v
+                        {Admin action required?}
+                             |                    |
+                        NO   |   YES              |
+                             |                    |
+                             v                    v
+                        [Monitor system]    {What action type?}
+                             |           |        |        |
+                             |      VERIFY   MODERATE  ANALYTICS
+                             |        USER     CONTENT      |
+                             |           |        |        v
+                             |           v        v   [Generate reports]
+                             |      [Review      [Review [Display metrics]
+                             |       documents]  reports] [System health]
+                             |           |        |        |
+                             |           v        v        |
+                             |      {Approve?}  {Action   |
+                             |           |       needed?}  |
+                             |      YES  |  NO      |     |
+                             |           |  |       |     |
+                             |           v  v       v     |
+                             |      [Approve [Reject [Take |
+                             |       user]   user]  action] |
+                             |           |  |       |     |
+                             |           |  |       |     |
+                             |           v  v       v     |
+                             |      [Send notification]   |
+                             |           |               |
+                             |-----------|---------------+
+                                         |
+                                         v
+                                    [Return to admin dashboard]
+
+===============================================================================
+                        ERROR HANDLING & VALIDATION
+===============================================================================
+
+[SYSTEM ERROR OCCURS]
+    |
+    v
+{What type of error?}
+    |           |           |           |
+VALIDATION   NETWORK    DATABASE    SERVER
+ ERROR       ERROR      ERROR       ERROR
+    |           |           |           |
+    v           v           v           v
+[Display     [Show       [Log error] [Log critical
+ field       connection  [Attempt    error]
+ error       timeout     retry]      [Send admin
+ messages]   message]        |       alert]
+    |           |           v           |
+    v           v      {Retry          v
+[Highlight   [Enable    successful?}  [Display
+ invalid     retry          |         maintenance
+ fields]     button]   YES  |  NO     message]
+    |           |           |  |           |
+    v           v           v  v           v
+[Focus on    [Return to [Continue [Show error [Attempt
+ first       previous   operation] message]  graceful
+ error]      state]         |       |       shutdown]
+    |           |           |       |           |
+    |           |           |       v           |
+    |           |           |  [Log incident]   |
+    |           |           |       |           |
+    |           |           |       v           |
+    |           |           |  [Attempt         |
+    |           |           |   auto-recovery]  |
+    |           |           |       |           |
+    |-----------|-----------|-------|-----------|
+                            |
+                            v
+                       [Resume normal operation]
+
+===============================================================================
+                        SECURITY & SESSION MANAGEMENT
+===============================================================================
+
+[USER SESSION ACTIVE]
+    |
+    v
+[Monitor session activity]
+    |
+    v
+{Session expired or invalid?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Continue normal        [Clear session data]
+ operation]             [Redirect to login]
+    |                   [Display session expired message]
+    v                        |
+{Suspicious activity         v
+ detected?}             [Require re-authentication]
+    |                        |
+    NO                       |
+    |                        |
+    v                        |
+[Continue monitoring]        |
+    |                        |
+    |------------------------+
+                             |
+                             v
+                        [Return to login process]
+
+===============================================================================
+                        SYSTEM MAINTENANCE & BACKUP
+===============================================================================
+
+[SCHEDULED MAINTENANCE WINDOW]
+    |
+    v
+[Display maintenance notice to users]
+    |
+    v
+[Prevent new transactions]
+[Allow existing operations to complete]
+    |
+    v
+[Backup database]
+    |
+    v
+{Backup successful?}
+    |                    |
+    NO                   YES
+    |                    |
+    v                    v
+[Alert admin]           [Perform system updates]
+[Retry backup]          [Apply security patches]
+    |                   [Optimize database]
+    |                        |
+    |                        v
+    |                   [Run system tests]
+    |                        |
+    |                        v
+    |                   {All tests passed?}
+    |                        |                    |
+    |                   NO   |   YES              |
+    |                        |                    |
+    |                        v                    v
+    |                   [Rollback changes]   [Complete maintenance]
+    |                   [Restore backup]    [Remove maintenance notice]
+    |                        |                    |
+    |------------------------+                    v
+                                             [Resume normal operation]
+
+===============================================================================
+                        END OF FLOWCHART
+===============================================================================
+
+NOTES:
+- All decision points use standard diamond notation {DIAMOND}
+- Process steps use rectangular notation [RECTANGLE]
+- Input/Output operations use parallelogram notation [PARALLELOGRAM]
+- Off-page connectors use circular notation ((CIRCLE))
+- Terminal points use oval notation [OVAL]
+- Database operations implied in process steps
+- Error handling integrated throughout all processes
+- Real-time updates and notifications run as parallel processes
+- Security checks occur at multiple points in the system
+- All user interactions include proper validation and feedback
+
+SYSTEM CHARACTERISTICS:
+- Credit-based access control (50-500 credit range)
+- Real-time messaging and notifications
+- Automated transaction lifecycle management
+- Comprehensive feedback and reputation system
+- Admin moderation and content management
+- Robust error handling and recovery
+- Session management and security
+- Mobile-responsive design
+- PLV email domain restriction
+- Automated backup and maintenance procedures

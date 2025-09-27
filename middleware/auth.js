@@ -173,8 +173,11 @@ const checkPasswordStrength = (req, res, next) => {
 const sanitizeUser = (user) => {
     const sanitized = { ...user };
     delete sanitized.password;
+    delete sanitized.password_hash;
     delete sanitized.otp;
     delete sanitized.otp_expires;
+    delete sanitized.verification_token;
+    delete sanitized.verification_expires;
     return sanitized;
 };
 

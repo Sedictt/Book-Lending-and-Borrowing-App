@@ -1,0 +1,128 @@
+# Booqy - Stakeholder Overview
+# Simple, Clean Business Process Flow
+
+title: |md
+  # 📚 Booqy: Smart Academic Book Exchange
+  **Connecting PLV Students Through Knowledge Sharing**
+|
+
+# Main User Journey (Left to Right Flow)
+student: {
+  label: |md
+    👤 **PLV Student**
+    Registers with PLV email
+    Gets 100 starting credits
+  |
+  style.fill: "#e3f2fd"
+  style.stroke: "#1976d2"
+  style.stroke-width: 3
+}
+
+book_listing: {
+  label: |md
+    📚 **List Books**
+    Add textbooks to share
+    Set credit requirements
+    Upload photos
+  |
+  style.fill: "#e8f5e8"
+  style.stroke: "#4caf50"
+  style.stroke-width: 3
+}
+
+browse_request: {
+  label: |md
+    🔍 **Browse & Request**
+    Find needed books
+    Submit borrow requests
+    Credit-based access
+  |
+  style.fill: "#fff3e0"
+  style.stroke: "#ff9800"
+  style.stroke-width: 3
+}
+
+coordinate: {
+  label: |md
+    💬 **Coordinate**
+    Built-in chat system
+    Arrange pickup/return
+    Real-time messaging
+  |
+  style.fill: "#f3e5f5"
+  style.stroke: "#9c27b0"
+  style.stroke-width: 3
+}
+
+exchange: {
+  label: |md
+    🤝 **Exchange**
+    Physical book handoff
+    Track transactions
+    Monitor due dates
+  |
+  style.fill: "#e0f2f1"
+  style.stroke: "#00796b"
+  style.stroke-width: 3
+}
+
+feedback: {
+  label: |md
+    ⭐ **Rate & Earn**
+    Provide feedback
+    Earn/lose credits
+    Build reputation
+  |
+  style.fill: "#fff8e1"
+  style.stroke: "#fbc02d"
+  style.stroke-width: 3
+}
+
+# Simple Linear Flow
+student -> book_listing: Lists textbooks
+book_listing -> browse_request: Others discover books
+browse_request -> coordinate: Approved requests
+coordinate -> exchange: Successful pickup
+exchange -> feedback: Return & review
+
+# Key Benefits (Bottom Section)
+benefits: {
+  label: |md
+    ## 🎯 **Key Benefits**
+    
+    **For Students:**
+    • Save money on expensive textbooks
+    • Access books when needed
+    • Build academic network
+    • Earn credits through good behavior
+    
+    **For PLV:**
+    • Reduce student costs
+    • Promote collaboration
+    • Sustainable book usage
+    • Enhanced student experience
+  |
+  style.fill: "#f9f9f9"
+  style.stroke: "#666"
+  style.stroke-width: 2
+}
+
+# Success Metrics (Right Side)
+metrics: {
+  label: |md
+    ## 📊 **Success Metrics**
+    
+    • **Student Savings:** Up to 70% on textbooks
+    • **Book Utilization:** Extend book lifecycle
+    • **Community Building:** Connect students
+    • **Credit System:** Encourage responsibility
+    • **Real-time Updates:** Always current info
+  |
+  style.fill: "#f1f8e9"
+  style.stroke: "#689f38"
+  style.stroke-width: 2
+}
+
+# Position metrics and benefits
+feedback -> benefits: Drives value
+feedback -> metrics: Measurable outcomes

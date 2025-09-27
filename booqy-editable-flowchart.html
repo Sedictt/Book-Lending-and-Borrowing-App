@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booqy Editable Multi-Page Flowchart</title>
+    <script src="https://unpkg.com/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .page-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .page-btn.active {
+            background: #4caf50;
+        }
+
+        .edit-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .edit-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .flowchart-page {
+            display: none;
+            background: #fafafa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .flowchart-page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .mermaid {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+
+        .connector-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .connector-info h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .edit-area {
+            display: none;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .edit-area.active {
+            display: block;
+        }
+
+        .edit-textarea {
+            width: 100%;
+            height: 300px;
+            border: none;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .edit-actions {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #ff9800;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .page-nav {
+                justify-content: center;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Booqy Multi-Page Flowchart</h1>
+            <p>Editable Process Flow with Off-Page Connectors</p>
+        </div>
+
+        <div class="controls">
+            <div class="page-nav">
+                <button class="page-btn active" onclick="showPage(0)">Page 1: Registration</button>
+                <button class="page-btn" onclick="showPage(1)">Page 2: Book Management</button>
+                <button class="page-btn" onclick="showPage(2)">Page 3: Borrowing Process</button>
+                <button class="page-btn" onclick="showPage(3)">Page 4: Transaction Flow</button>
+                <button class="page-btn" onclick="showPage(4)">Page 5: Completion</button>
+            </div>
+            <div class="edit-controls">
+                <button class="edit-btn" onclick="toggleEdit()">✏️ Edit Mode</button>
+                <button class="edit-btn" onclick="exportAll()">💾 Export All</button>
+                <button class="edit-btn" onclick="printPage()">🖨️ Print</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Page 1: Registration Process -->
+            <div class="flowchart-page active" id="page-0">
+                <h2 class="page-title">Page 1: User Registration & Verification</h2>
+                <div class="connector-info">
+                    <h4>🔗 Off-Page Connectors</h4>
+                    <p><strong>Exit:</strong> Connector A → Goes to Page 2 (Dashboard Access)</p>
+                </div>
+                <div class="mermaid" id="diagram-0">
+flowchart TD
+    START([🎯 START: New PLV Student]) --> INPUT1[/📧 Enter PLV Email Address/]
+    INPUT1 --> VALIDATE1{🔍 Valid PLV Email Format?}
+    VALIDATE1 -->|No| ERROR1[❌ Display Email Format Error]
+    ERROR1 --> INPUT1
+    VALIDATE1 -->|Yes| PROCESS1[📝 Create User Account<br/>Hash Password<br/>Initialize 100 Credits]
+    
+    PROCESS1 --> DECISION1{🔐 Choose Verification Method}
+    DECISION1 -->|Email OTP| PROCESS2A[📧 Send OTP to Email]
+    DECISION1 -->|Document Upload| PROCESS2B[📄 Upload Student ID Document]
+    
+    PROCESS2A --> INPUT2A[/🔢 Enter OTP Code/]
+    INPUT2A --> VALIDATE2A{✅ Valid OTP?}
+    VALIDATE2A -->|No| ERROR2A[❌ Invalid OTP Error]
+    ERROR2A --> INPUT2A
+    VALIDATE2A -->|Yes| CONNECTOR_A((A))
+    
+    PROCESS2B --> PROCESS3B[👨‍💼 Admin Review Document]
+    PROCESS3B --> DECISION2B{✅ Document Approved?}
+    DECISION2B -->|No| ERROR2B[❌ Document Rejected<br/>Request Re-upload]
+    ERROR2B --> PROCESS2B
+    DECISION2B -->|Yes| CONNECTOR_A
+    
+    CONNECTOR_A --> NOTE_A[📋 Continue to Page 2<br/>Dashboard Access]
+    
+    classDef startEnd fill:#c8e6c9,stroke:#4caf50,stroke-width:4px
+    classDef process fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#ff9800,stroke-width:3px
+    classDef input fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+    classDef error fill:#ffcdd2,stroke:#f44336,stroke-width:2px
+    classDef connector fill:#e8f5e8,stroke:#4caf50,stroke-width:4px
+    classDef note fill:#f0f0f0,stroke:#666,stroke-width:2px
+    
+    class START startEnd
+    class PROCESS1,PROCESS2A,PROCESS2B,PROCESS3B process
+    class VALIDATE1,DECISION1,VALIDATE2A,DECISION2B decision
+    class INPUT1,INPUT2A input
+    class ERROR1,ERROR2A,ERROR2B error
+    class CONNECTOR_A connector
+    class NOTE_A note
+                </div>
+                <div class="edit-area" id="edit-0">
+                    <textarea class="edit-textarea" id="textarea-0"></textarea>
+                    <div class="edit-actions">
+                        <button class="action-btn save-btn" onclick="saveDiagram(0)">💾 Save Changes</button>
+                        <button class="action-btn cancel-btn" onclick="cancelEdit(0)">❌ Cancel</button>
+                        <button class="action-btn reset-btn" onclick="resetDiagram(0)">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: Book Management -->
+            <div class="flowchart-page" id="page-1">
+                <h2 class="page-title">Page 2: Dashboard & Book Management</h2>
+                <div class="connector-info">
+                    <h4>🔗 Off-Page Connectors</h4>
+                    <p><strong>Entry:</strong> Connector A ← From Page 1 (Registration Complete)</p>
+                    <p><strong>Exit:</strong> Connector B → Goes to Page 3 (Book Browsing)</p>
+                </div>
+                <div class="mermaid" id="diagram-1">
+flowchart TD
+    CONNECTOR_A((A)) --> PROCESS4[🎯 Grant Dashboard Access<br/>Set Verified Status]
+    PROCESS4 --> MAIN_MENU{📚 Main Dashboard Menu}
+    
+    MAIN_MENU -->|List Books| INPUT3[/📖 Enter Book Details<br/>Title, Author, ISBN, Condition/]
+    INPUT3 --> INPUT4[/📷 Upload Book Photos/]
+    INPUT4 --> PROCESS5[💡 Auto-Suggest Credit Requirements<br/>Based on Condition]
+    PROCESS5 --> INPUT5[/💰 Set Credit Requirements<br/>Range: 50-500 Credits/]
+    INPUT5 --> VALIDATE3{✅ Valid Book Data?}
+    VALIDATE3 -->|No| ERROR3[❌ Validation Error<br/>Missing Required Fields]
+    ERROR3 --> INPUT3
+    VALIDATE3 -->|Yes| PROCESS6[💾 Save Book to Database<br/>Set Status: Available]
+    PROCESS6 --> OUTPUT1[/✅ Book Listed Successfully<br/>Display Success Toast/]
+    OUTPUT1 --> MAIN_MENU
+    
+    MAIN_MENU -->|Browse Books| CONNECTOR_B((B))
+    CONNECTOR_B --> NOTE_B[📋 Continue to Page 3<br/>Book Browsing Process]
+    
+    MAIN_MENU -->|View Profile| PROCESS_PROFILE[👤 Display Profile Page<br/>Credits, Stats, Settings]
+    PROCESS_PROFILE --> MAIN_MENU
+    
+    MAIN_MENU -->|Logout| END1([🏁 END: User Logout])
+    
+    classDef startEnd fill:#c8e6c9,stroke:#4caf50,stroke-width:4px
+    classDef process fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#ff9800,stroke-width:3px
+    classDef input fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+    classDef error fill:#ffcdd2,stroke:#f44336,stroke-width:2px
+    classDef connector fill:#e8f5e8,stroke:#4caf50,stroke-width:4px
+    classDef output fill:#e0f2f1,stroke:#00796b,stroke-width:2px
+    classDef note fill:#f0f0f0,stroke:#666,stroke-width:2px
+    
+    class END1 startEnd
+    class PROCESS4,PROCESS5,PROCESS6,PROCESS_PROFILE process
+    class MAIN_MENU,VALIDATE3 decision
+    class INPUT3,INPUT4,INPUT5 input
+    class ERROR3 error
+    class CONNECTOR_A,CONNECTOR_B connector
+    class OUTPUT1 output
+    class NOTE_B note
+                </div>
+                <div class="edit-area" id="edit-1">
+                    <textarea class="edit-textarea" id="textarea-1"></textarea>
+                    <div class="edit-actions">
+                        <button class="action-btn save-btn" onclick="saveDiagram(1)">💾 Save Changes</button>
+                        <button class="action-btn cancel-btn" onclick="cancelEdit(1)">❌ Cancel</button>
+                        <button class="action-btn reset-btn" onclick="resetDiagram(1)">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Continue with other pages... -->
+            <!-- Page 3: Borrowing Process -->
+            <div class="flowchart-page" id="page-2">
+                <h2 class="page-title">Page 3: Book Browsing & Borrow Request</h2>
+                <div class="connector-info">
+                    <h4>🔗 Off-Page Connectors</h4>
+                    <p><strong>Entry:</strong> Connector B ← From Page 2 (Browse Books)</p>
+                    <p><strong>Exit:</strong> Connector C → Goes to Page 4 (Lender Review)</p>
+                </div>
+                <div class="mermaid" id="diagram-2">
+flowchart TD
+    CONNECTOR_B((B)) --> PROCESS7[🔍 Display Available Books<br/>Apply Search Filters]
+    PROCESS7 --> DECISION3{💰 User Has Sufficient Credits?}
+    DECISION3 -->|No| OUTPUT2[/⚠️ Display Insufficient Credits<br/>Show Lower Credit Books/]
+    OUTPUT2 --> PROCESS7
+    DECISION3 -->|Yes| PROCESS8[📖 Enable Borrow Button<br/>Show Book Details]
+    PROCESS8 --> INPUT6[/📝 Click Borrow Button/]
+    INPUT6 --> PROCESS9[📋 Open Borrow Request Modal<br/>Pre-fill Book Information]
+    
+    PROCESS9 --> INPUT7[/✍️ Fill Request Form<br/>Message, Contact, Address<br/>Pickup Method, Return Date/]
+    INPUT7 --> VALIDATE4{✅ Valid Request Data?}
+    VALIDATE4 -->|No| ERROR4[❌ Form Validation Error]
+    ERROR4 --> INPUT7
+    VALIDATE4 -->|Yes| PROCESS10[📤 Submit Borrow Request<br/>Create Transaction Record<br/>Status: Pending]
+    PROCESS10 --> OUTPUT3[/🔔 Notify Lender<br/>Send Request Notification/]
+    OUTPUT3 --> CONNECTOR_C((C))
+    CONNECTOR_C --> NOTE_C[📋 Continue to Page 4<br/>Lender Review Process]
+    
+    classDef process fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#ff9800,stroke-width:3px
+    classDef input fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+    classDef error fill:#ffcdd2,stroke:#f44336,stroke-width:2px
+    classDef connector fill:#e8f5e8,stroke:#4caf50,stroke-width:4px
+    classDef output fill:#e0f2f1,stroke:#00796b,stroke-width:2px
+    classDef note fill:#f0f0f0,stroke:#666,stroke-width:2px
+    
+    class PROCESS7,PROCESS8,PROCESS9,PROCESS10 process
+    class DECISION3,VALIDATE4 decision
+    class INPUT6,INPUT7 input
+    class ERROR4 error
+    class CONNECTOR_B,CONNECTOR_C connector
+    class OUTPUT2,OUTPUT3 output
+    class NOTE_C note
+                </div>
+                <div class="edit-area" id="edit-2">
+                    <textarea class="edit-textarea" id="textarea-2"></textarea>
+                    <div class="edit-actions">
+                        <button class="action-btn save-btn" onclick="saveDiagram(2)">💾 Save Changes</button>
+                        <button class="action-btn cancel-btn" onclick="cancelEdit(2)">❌ Cancel</button>
+                        <button class="action-btn reset-btn" onclick="resetDiagram(2)">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add remaining pages 4 and 5 with similar structure -->
+            <div class="flowchart-page" id="page-3">
+                <h2 class="page-title">Page 4: Lender Review & Transaction Management</h2>
+                <div class="mermaid" id="diagram-3">
+flowchart TD
+    CONNECTOR_C((C)) --> PROCESS11[👤 Lender Receives Notification<br/>Views Request Details]
+    PROCESS11 --> DECISION4{🤔 Approve or Reject Request?}
+    DECISION4 -->|Reject| PROCESS12A[❌ Reject Request<br/>Store Rejection Reason]
+    PROCESS12A --> OUTPUT4A[/📧 Notify Borrower<br/>Request Rejected/]
+    
+    DECISION4 -->|Approve| PROCESS12B[✅ Approve Request<br/>Update Transaction Status]
+    PROCESS12B --> PROCESS14[💬 Create Chat Room<br/>Link to Transaction]
+    PROCESS14 --> OUTPUT4B[/🔔 Notify Both Parties<br/>Request Approved + Chat Created/]
+    OUTPUT4B --> CONNECTOR_D((D))
+    CONNECTOR_D --> NOTE_D[📋 Continue to Page 5<br/>Transaction Completion]
+                </div>
+                <div class="edit-area" id="edit-3">
+                    <textarea class="edit-textarea" id="textarea-3"></textarea>
+                    <div class="edit-actions">
+                        <button class="action-btn save-btn" onclick="saveDiagram(3)">💾 Save Changes</button>
+                        <button class="action-btn cancel-btn" onclick="cancelEdit(3)">❌ Cancel</button>
+                        <button class="action-btn reset-btn" onclick="resetDiagram(3)">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flowchart-page" id="page-4">
+                <h2 class="page-title">Page 5: Transaction Completion & Feedback</h2>
+                <div class="mermaid" id="diagram-4">
+flowchart TD
+    CONNECTOR_D((D)) --> PROCESS15[🤝 Physical Book Exchange<br/>Coordinate Pickup]
+    PROCESS15 --> PROCESS16[📚 Monitor Return Process<br/>Track Due Dates]
+    PROCESS16 --> PROCESS17[⭐ Collect Feedback<br/>Update Credits]
+    PROCESS17 --> END2([✅ Transaction Complete])
+                </div>
+                <div class="edit-area" id="edit-4">
+                    <textarea class="edit-textarea" id="textarea-4"></textarea>
+                    <div class="edit-actions">
+                        <button class="action-btn save-btn" onclick="saveDiagram(4)">💾 Save Changes</button>
+                        <button class="action-btn cancel-btn" onclick="cancelEdit(4)">❌ Cancel</button>
+                        <button class="action-btn reset-btn" onclick="resetDiagram(4)">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let editMode = false;
+        let originalDiagrams = [];
+
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+
+        // Store original diagrams
+        document.addEventListener('DOMContentLoaded', function() {
+            for (let i = 0; i < 5; i++) {
+                const diagram = document.getElementById(`diagram-${i}`);
+                if (diagram) {
+                    originalDiagrams[i] = diagram.textContent.trim();
+                }
+            }
+        });
+
+        function showPage(pageIndex) {
+            // Hide all pages
+            document.querySelectorAll('.flowchart-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Hide all edit areas
+            document.querySelectorAll('.edit-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(`page-${pageIndex}`).classList.add('active');
+            
+            // Update page buttons
+            document.querySelectorAll('.page-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === pageIndex);
+            });
+            
+            currentPage = pageIndex;
+        }
+
+        function toggleEdit() {
+            editMode = !editMode;
+            const editArea = document.getElementById(`edit-${currentPage}`);
+            const textarea = document.getElementById(`textarea-${currentPage}`);
+            const diagram = document.getElementById(`diagram-${currentPage}`);
+            
+            if (editMode) {
+                editArea.classList.add('active');
+                textarea.value = diagram.textContent.trim();
+                document.querySelector('.edit-btn').textContent = '👁️ View Mode';
+            } else {
+                editArea.classList.remove('active');
+                document.querySelector('.edit-btn').textContent = '✏️ Edit Mode';
+            }
+        }
+
+        function saveDiagram(pageIndex) {
+            const textarea = document.getElementById(`textarea-${pageIndex}`);
+            const diagram = document.getElementById(`diagram-${pageIndex}`);
+            
+            diagram.textContent = textarea.value;
+            diagram.removeAttribute('data-processed');
+            
+            // Re-render mermaid
+            mermaid.init(undefined, `#diagram-${pageIndex}`);
+            
+            // Exit edit mode
+            editMode = false;
+            document.getElementById(`edit-${pageIndex}`).classList.remove('active');
+            document.querySelector('.edit-btn').textContent = '✏️ Edit Mode';
+            
+            alert('Diagram saved successfully!');
+        }
+
+        function cancelEdit(pageIndex) {
+            editMode = false;
+            document.getElementById(`edit-${pageIndex}`).classList.remove('active');
+            document.querySelector('.edit-btn').textContent = '✏️ Edit Mode';
+        }
+
+        function resetDiagram(pageIndex) {
+            if (confirm('Reset diagram to original? This cannot be undone.')) {
+                const diagram = document.getElementById(`diagram-${pageIndex}`);
+                const textarea = document.getElementById(`textarea-${pageIndex}`);
+                
+                diagram.textContent = originalDiagrams[pageIndex];
+                textarea.value = originalDiagrams[pageIndex];
+                diagram.removeAttribute('data-processed');
+                
+                mermaid.init(undefined, `#diagram-${pageIndex}`);
+                alert('Diagram reset to original!');
+            }
+        }
+
+        function exportAll() {
+            let allDiagrams = '';
+            for (let i = 0; i < 5; i++) {
+                const diagram = document.getElementById(`diagram-${i}`);
+                if (diagram) {
+                    allDiagrams += `// Page ${i + 1}\n${diagram.textContent.trim()}\n\n`;
+                }
+            }
+            
+            const blob = new Blob([allDiagrams], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'booqy-flowcharts.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function printPage() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# Real-Time Updates Flow - D2 Format
+# Booqy Book Exchange Platform
+
+title: |md
+  # 📱 Real-Time Updates System
+  Auto-Refresh & Notification Management
+|
+
+# Frontend Components
+frontend: {
+  label: "🎨 Frontend Client"
+  
+  user_interface: |md
+    **User Interface**
+    Monitoring Dashboard
+    Transaction Views
+  |
+  
+  auto_timer: |md
+    **30s Auto-Refresh Timer**
+    Background process
+    Only when section visible
+  |
+  
+  manual_refresh: |md
+    **Manual Refresh Button**
+    User-triggered updates
+    Loading animations
+  |
+  
+  notification_ui: |md
+    **Notification UI**
+    Badges, Toasts
+    Real-time indicators
+  |
+  
+  style.fill: "#e3f2fd"
+  style.stroke: "#1976d2"
+}
+
+# Backend Services
+backend: {
+  label: "⚙️ Backend Services"
+  
+  transactions_api: |md
+    **/api/transactions**
+    Get user transactions
+    Filter by status
+  |
+  
+  notifications_api: |md
+    **/api/notifications**
+    Manage notifications
+    Badge counts
+  |
+  
+  event_triggers: |md
+    **Event Triggers**
+    Status changes
+    System events
+  |
+  
+  style.fill: "#f3e5f5"
+  style.stroke: "#7b1fa2"
+}
+
+# Database Layer
+database: {
+  label: "🗄️ Database Layer"
+  
+  transactions_table: |md
+    **transactions**
+    Transaction records
+    Status tracking
+  |
+  
+  notifications_table: |md
+    **notifications**
+    User notifications
+    Read status
+  |
+  
+  style.fill: "#e8f5e8"
+  style.stroke: "#388e3c"
+}
+
+# Auto-Refresh Flow
+frontend.auto_timer -> backend.transactions_api: Every 30s (if visible)
+backend.transactions_api -> database.transactions_table: Query transactions
+database.transactions_table -> backend.transactions_api: Return data
+backend.transactions_api -> frontend.user_interface: JSON Response
+
+# Manual Refresh Flow
+frontend.manual_refresh -> backend.transactions_api: On Click
+backend.transactions_api -> frontend.user_interface: Updated data
+
+# Notification Flow
+backend.event_triggers -> backend.notifications_api: Status Change
+backend.notifications_api -> database.notifications_table: Store notification
+backend.notifications_api -> frontend.notification_ui: Badge Update
+
+# UI Update Flow
+frontend.user_interface -> frontend.user_interface: Update All Tabs {label: "Render"}
+frontend.user_interface -> frontend.notification_ui: Update Badges {label: "Counts"}
+frontend.notification_ui -> frontend.user_interface: Show Toast {label: "Feedback"}
+
+# Performance Optimizations
+optimization_notes: |md
+  **🚀 Performance Features:**
+  
+  • **Smart Refresh**: Only when section visible
+  • **Memory Management**: Cleanup on page unload  
+  • **Error Handling**: Graceful failure recovery
+  • **Loading States**: Visual feedback during operations
+  • **Debouncing**: Prevent multiple simultaneous requests
+  • **Caching**: Reduce unnecessary API calls
+|
+
+optimization_notes.style: {
+  fill: "#fff8e1"
+  stroke: "#ffc107"
+  stroke-width: 2
+}

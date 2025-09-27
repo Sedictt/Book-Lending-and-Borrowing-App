@@ -50,7 +50,7 @@ router.get('/', [
     optionalAuth,
     query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
     query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be between 1 and 50'),
-    query('program').optional().isIn(['BSIT', 'BSA', 'BSED', 'BSENG']).withMessage('Invalid program'),
+    query('program').optional().isString(),
     query('condition').optional().isIn(['excellent', 'good', 'fair']).withMessage('Invalid condition'),
     query('availability').optional().isIn(['available', 'borrowed']).withMessage('Invalid availability')
 ], async (req, res) => {
@@ -70,24 +70,24 @@ router.get('/', [
         const connection = await getConnection();
 
         // Build WHERE clause based on filters
-        let whereConditions = ['b.status != "deleted"'];
+        let whereConditions = ['1=1'];
         let queryParams = [];
 
         if (req.query.program) {
-            whereConditions.push('b.program = ?');
+            whereConditions.push('u.program = ?');
             queryParams.push(req.query.program);
         }
 
         if (req.query.condition) {
-            whereConditions.push('b.condition = ?');
+            whereConditions.push('b.condition_rating = ?');
             queryParams.push(req.query.condition);
         }
 
         if (req.query.availability) {
             if (req.query.availability === 'available') {
-                whereConditions.push('b.status = "available"');
+                whereConditions.push('b.is_available = TRUE');
             } else if (req.query.availability === 'borrowed') {
-                whereConditions.push('b.status = "borrowed"');
+                whereConditions.push('b.is_available = FALSE');
             }
         }
 
@@ -103,7 +103,7 @@ router.get('/', [
         const [books] = await connection.execute(`
             SELECT 
                 b.*,
-                CONCAT(u.firstname, ' ', u.lastname) as owner_name,
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name,
                 u.email as owner_email,
                 u.program as owner_program
             FROM books b
@@ -121,7 +121,7 @@ router.get('/', [
             ${whereClause}
         `, queryParams);
 
-        await connection.end();
+        connection.release();
 
         const total = countResult[0].total;
         const hasMore = offset + limit < total;
@@ -129,7 +129,11 @@ router.get('/', [
         res.json({
             books: books.map(book => ({
                 ...book,
-                image_url: book.image_path ? `/uploads/books/${path.basename(book.image_path)}` : null
+                program: book.owner_program,
+                status: book.is_available ? 'available' : 'borrowed',
+                condition: book.condition_rating,
+                min_credit: book.minimum_credits,
+                image_url: book.cover_image ? `/uploads/books/${path.basename(book.cover_image)}` : null
             })),
             pagination: {
                 page,
@@ -179,17 +183,17 @@ router.get('/search', [
 
         const searchParams = Array(4).fill(`%${searchQuery}%`);
 
-        let whereClause = `WHERE b.status != "deleted" AND (${searchConditions.join(' OR ')})`;
+        let whereClause = `WHERE (${searchConditions.join(' OR ')})`;
         let queryParams = [...searchParams];
 
         // Add filters
         if (req.query.program) {
-            whereClause += ' AND b.program = ?';
+            whereClause += ' AND u.program = ?';
             queryParams.push(req.query.program);
         }
 
         if (req.query.condition) {
-            whereClause += ' AND b.condition = ?';
+            whereClause += ' AND b.condition_rating = ?';
             queryParams.push(req.query.condition);
         }
 
@@ -197,7 +201,7 @@ router.get('/search', [
         const [books] = await connection.execute(`
             SELECT 
                 b.*,
-                CONCAT(u.firstname, ' ', u.lastname) as owner_name,
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name,
                 u.email as owner_email,
                 u.program as owner_program
             FROM books b
@@ -222,7 +226,7 @@ router.get('/search', [
             ${whereClause}
         `, queryParams);
 
-        await connection.end();
+        connection.release();
 
         const total = countResult[0].total;
         const hasMore = offset + limit < total;
@@ -230,7 +234,9 @@ router.get('/search', [
         res.json({
             books: books.map(book => ({
                 ...book,
-                image_url: book.image_path ? `/uploads/books/${path.basename(book.image_path)}` : null
+                program: book.owner_program,
+                status: book.is_available ? 'available' : 'borrowed',
+                image_url: book.cover_image ? `/uploads/books/${path.basename(book.cover_image)}` : null
             })),
             pagination: {
                 page,
@@ -257,23 +263,23 @@ router.get('/:id', optionalAuth, async (req, res) => {
         const [books] = await connection.execute(`
             SELECT 
                 b.*,
-                CONCAT(u.firstname, ' ', u.lastname) as owner_name,
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name,
                 u.email as owner_email,
                 u.program as owner_program,
                 u.id as owner_id
             FROM books b
             JOIN users u ON b.owner_id = u.id
-            WHERE b.id = ? AND b.status != "deleted"
+            WHERE b.id = ?
         `, [bookId]);
 
-        await connection.end();
+        connection.release();
 
         if (books.length === 0) {
             return res.status(404).json({ error: 'Book not found' });
         }
 
         const book = books[0];
-        book.image_url = book.image_path ? `/uploads/books/${path.basename(book.image_path)}` : null;
+        book.image_url = book.cover_image ? `/uploads/books/${path.basename(book.cover_image)}` : null;
 
         res.json({ book });
 
@@ -288,9 +294,9 @@ router.post('/', [
     authenticateToken,
     body('title').trim().isLength({ min: 1 }).withMessage('Title is required'),
     body('author').trim().isLength({ min: 1 }).withMessage('Author is required'),
-    body('program').isIn(['BSIT', 'BSA', 'BSED', 'BSENG']).withMessage('Invalid program'),
-    body('condition').isIn(['excellent', 'good', 'fair']).withMessage('Invalid condition'),
-    body('min_credit').optional().isInt({ min: 0 }).withMessage('Minimum credit must be a non-negative integer')
+    body('course_code').trim().notEmpty().withMessage('Course code is required'),
+    body('condition').isIn(['excellent', 'good', 'fair', 'poor']).withMessage('Invalid condition'),
+    body('minimum_credits').isInt({ min: 50, max: 500 }).withMessage('Minimum credits must be between 50-500')
 ], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -306,10 +312,10 @@ router.post('/', [
             author,
             isbn,
             edition,
-            program,
             course_code,
+            subject,
             condition,
-            min_credit = 0,
+            minimum_credits = 100,
             description
         } = req.body;
 
@@ -317,26 +323,25 @@ router.post('/', [
 
         const [result] = await connection.execute(`
             INSERT INTO books (
-                owner_id, title, author, isbn, edition, program, 
-                course_code, condition, min_credit, description, 
-                status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', NOW())
+                title, author, isbn, course_code, subject, edition, 
+                condition_rating, description, owner_id, is_available, minimum_credits, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, NOW())
         `, [
-            req.user.id, title, author, isbn || null, edition || null,
-            program, course_code || null, condition, min_credit, description || null
+            title, author, isbn || null, course_code, (subject && subject.trim()) ? subject : 'General', edition || null,
+            condition, description || null, req.user.id, minimum_credits
         ]);
 
         // Get the created book
         const [books] = await connection.execute(`
             SELECT 
                 b.*,
-                CONCAT(u.firstname, ' ', u.lastname) as owner_name
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name
             FROM books b
             JOIN users u ON b.owner_id = u.id
             WHERE b.id = ?
         `, [result.insertId]);
 
-        await connection.end();
+        connection.release();
 
         res.status(201).json({
             message: 'Book added successfully',
@@ -346,6 +351,85 @@ router.post('/', [
     } catch (error) {
         console.error('Add book error:', error);
         res.status(500).json({ error: 'Failed to add book' });
+    }
+});
+
+// Update book
+router.put('/:id', [
+    authenticateToken,
+    body('title').trim().isLength({ min: 1 }).withMessage('Title is required'),
+    body('author').trim().isLength({ min: 1 }).withMessage('Author is required'),
+    body('course_code').trim().notEmpty().withMessage('Course code is required'),
+    body('condition').isIn(['excellent', 'good', 'fair', 'poor']).withMessage('Invalid condition'),
+    body('minimum_credits').isInt({ min: 50, max: 500 }).withMessage('Minimum credits must be between 50-500')
+], async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ 
+                error: 'Validation failed', 
+                details: errors.array() 
+            });
+        }
+
+        const bookId = req.params.id;
+        const {
+            title,
+            author,
+            isbn,
+            edition,
+            course_code,
+            subject,
+            condition,
+            minimum_credits,
+            description
+        } = req.body;
+
+        const connection = await getConnection();
+
+        // Check if user owns the book
+        const [existingBooks] = await connection.execute(
+            'SELECT * FROM books WHERE id = ? AND owner_id = ?',
+            [bookId, req.user.id]
+        );
+
+        if (existingBooks.length === 0) {
+            connection.release();
+            return res.status(404).json({ error: 'Book not found or access denied' });
+        }
+
+        // Update book
+        await connection.execute(`
+            UPDATE books SET 
+                title = ?, author = ?, isbn = ?, course_code = ?, subject = ?, 
+                edition = ?, condition_rating = ?, description = ?, minimum_credits = ?,
+                updated_at = NOW()
+            WHERE id = ? AND owner_id = ?
+        `, [
+            title, author, isbn || null, course_code, (subject && subject.trim()) ? subject : 'General',
+            edition || null, condition, description || null, minimum_credits, bookId, req.user.id
+        ]);
+
+        // Get updated book
+        const [updatedBooks] = await connection.execute(`
+            SELECT 
+                b.*,
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name
+            FROM books b
+            JOIN users u ON b.owner_id = u.id
+            WHERE b.id = ?
+        `, [bookId]);
+
+        connection.release();
+
+        res.json({
+            message: 'Book updated successfully',
+            book: updatedBooks[0]
+        });
+
+    } catch (error) {
+        console.error('Update book error:', error);
+        res.status(500).json({ error: 'Failed to update book' });
     }
 });
 
@@ -369,7 +453,7 @@ router.post('/:id/image', [
         );
 
         if (books.length === 0) {
-            await connection.end();
+            connection.release();
             // Delete uploaded file
             await fs.unlink(req.file.path);
             return res.status(404).json({ error: 'Book not found or access denied' });
@@ -378,9 +462,9 @@ router.post('/:id/image', [
         const book = books[0];
 
         // Delete old image if exists
-        if (book.image_path) {
+        if (book.cover_image) {
             try {
-                await fs.unlink(book.image_path);
+                await fs.unlink(book.cover_image);
             } catch (error) {
                 console.log('Old image file not found:', error.message);
             }
@@ -388,11 +472,11 @@ router.post('/:id/image', [
 
         // Update book with new image path
         await connection.execute(
-            'UPDATE books SET image_path = ? WHERE id = ?',
+            'UPDATE books SET cover_image = ? WHERE id = ?',
             [req.file.path, bookId]
         );
 
-        await connection.end();
+        connection.release();
 
         res.json({
             message: 'Image uploaded successfully',
@@ -418,9 +502,12 @@ router.put('/:id', [
     authenticateToken,
     body('title').optional().trim().isLength({ min: 1 }).withMessage('Title cannot be empty'),
     body('author').optional().trim().isLength({ min: 1 }).withMessage('Author cannot be empty'),
-    body('program').optional().isIn(['BSIT', 'BSA', 'BSED', 'BSENG']).withMessage('Invalid program'),
-    body('condition').optional().isIn(['excellent', 'good', 'fair']).withMessage('Invalid condition'),
-    body('min_credit').optional().isInt({ min: 0 }).withMessage('Minimum credit must be a non-negative integer')
+    body('subject').optional().isString(),
+    body('publisher').optional().isString(),
+    body('publication_year').optional().isInt({ min: 1500, max: 3000 }),
+    body('condition').optional().isIn(['excellent', 'good', 'fair', 'poor']).withMessage('Invalid condition'),
+    body('min_credit').optional().isInt({ min: 0 }).withMessage('Minimum credit must be a non-negative integer'),
+    body('is_available').optional().isBoolean()
 ], async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -441,7 +528,7 @@ router.put('/:id', [
         );
 
         if (books.length === 0) {
-            await connection.end();
+            connection.release();
             return res.status(404).json({ error: 'Book not found or access denied' });
         }
 
@@ -449,7 +536,11 @@ router.put('/:id', [
         const updateFields = [];
         const updateValues = [];
 
-        const allowedFields = ['title', 'author', 'isbn', 'edition', 'program', 'course_code', 'condition', 'min_credit', 'description'];
+        const allowedFields = [
+            'title', 'author', 'isbn', 'edition', 'course_code', 'subject',
+            'publisher', 'publication_year', 'condition_rating', 'minimum_credits',
+            'description', 'is_available'
+        ];
         
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
@@ -459,7 +550,7 @@ router.put('/:id', [
         });
 
         if (updateFields.length === 0) {
-            await connection.end();
+            connection.release();
             return res.status(400).json({ error: 'No fields to update' });
         }
 
@@ -475,7 +566,7 @@ router.put('/:id', [
         const [updatedBooks] = await connection.execute(`
             SELECT 
                 b.*,
-                CONCAT(u.firstname, ' ', u.lastname) as owner_name
+                CONCAT(u.first_name, ' ', u.last_name) as owner_name
             FROM books b
             JOIN users u ON b.owner_id = u.id
             WHERE b.id = ?
@@ -507,7 +598,7 @@ router.delete('/:id', authenticateToken, async (req, res) => {
         );
 
         if (books.length === 0) {
-            await connection.end();
+            connection.release();
             return res.status(404).json({ error: 'Book not found or access denied' });
         }
 
@@ -515,29 +606,29 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 
         // Check if book has active transactions
         const [transactions] = await connection.execute(
-            'SELECT COUNT(*) as count FROM transactions WHERE book_id = ? AND status IN ("pending", "approved", "borrowed")',
+            'SELECT COUNT(*) as count FROM transactions WHERE book_id = ? AND status IN ("requested", "approved", "borrowed")',
             [bookId]
         );
 
         if (transactions[0].count > 0) {
-            await connection.end();
+            connection.release();
             return res.status(400).json({ 
                 error: 'Cannot delete book with active transactions' 
             });
         }
 
-        // Soft delete the book
+        // Permanently delete the book (no soft delete column in schema)
         await connection.execute(
-            'UPDATE books SET status = "deleted", updated_at = NOW() WHERE id = ?',
+            'DELETE FROM books WHERE id = ?',
             [bookId]
         );
 
-        await connection.end();
+        connection.release();
 
         // Delete image file if exists
-        if (book.image_path) {
+        if (book.cover_image) {
             try {
-                await fs.unlink(book.image_path);
+                await fs.unlink(book.cover_image);
             } catch (error) {
                 console.log('Image file not found:', error.message);
             }

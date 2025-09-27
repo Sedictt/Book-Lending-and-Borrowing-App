@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booqy Data Flow Diagram - Interactive</title>
+    <script src="https://unpkg.com/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .level-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .level-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .level-btn.active {
+            background: #4caf50;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .dfd-level {
+            display: none;
+            background: #fafafa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .dfd-level.active {
+            display: block;
+        }
+
+        .level-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .mermaid {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+
+        .dfd-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .dfd-info h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .legend-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .legend-item h5 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .data-dictionary {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .data-dictionary table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .data-dictionary th,
+        .data-dictionary td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .data-dictionary th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .data-dictionary tr:hover {
+            background: #f9f9f9;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .level-nav {
+                justify-content: center;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Booqy Data Flow Diagram</h1>
+            <p>Interactive Multi-Level DFD - Smart Academic Book Exchange Platform</p>
+        </div>
+
+        <div class="controls">
+            <div class="level-nav">
+                <button class="level-btn active" onclick="showLevel(0)">Context Diagram</button>
+                <button class="level-btn" onclick="showLevel(1)">Level 1 DFD</button>
+                <button class="level-btn" onclick="showLevel(2)">Authentication (1.0)</button>
+                <button class="level-btn" onclick="showLevel(3)">Transaction (3.0)</button>
+                <button class="level-btn" onclick="showLevel(4)">Data Dictionary</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Context Diagram (Level 0) -->
+            <div class="dfd-level active" id="level-0">
+                <h2 class="level-title">Context Diagram (Level 0)</h2>
+                <div class="dfd-info">
+                    <h4>📋 Overview</h4>
+                    <p>Shows the Booqy system as a single process with external entities and major data flows. This is the highest level view of the system.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    subgraph "External Entities"
+        STUDENT[👤 PLV Student]
+        ADMIN[👨‍💼 System Admin]
+        EMAIL_SYS[📧 Email System]
+    end
+    
+    subgraph "Booqy System"
+        BOOQY_SYSTEM[🎯 Booqy Platform<br/>Book Exchange System]
+    end
+    
+    %% Data Flows
+    STUDENT -->|Registration Data<br/>Book Listings<br/>Borrow Requests<br/>Messages<br/>Feedback| BOOQY_SYSTEM
+    BOOQY_SYSTEM -->|Book Catalog<br/>Transaction Status<br/>Notifications<br/>Chat Messages<br/>Credit Updates| STUDENT
+    
+    ADMIN -->|User Verification<br/>Content Moderation<br/>System Config| BOOQY_SYSTEM
+    BOOQY_SYSTEM -->|User Reports<br/>System Analytics<br/>Moderation Alerts| ADMIN
+    
+    BOOQY_SYSTEM -->|OTP Codes<br/>Notifications<br/>Alerts| EMAIL_SYS
+    EMAIL_SYS -->|Delivery Status| BOOQY_SYSTEM
+    
+    classDef entity fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef system fill:#f3e5f5,stroke:#9c27b0,stroke-width:4px
+    
+    class STUDENT,ADMIN,EMAIL_SYS entity
+    class BOOQY_SYSTEM system
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <h5>🔵 External Entities</h5>
+                        <p>People, organizations, or systems that interact with Booqy but are outside the system boundary.</p>
+                    </div>
+                    <div class="legend-item">
+                        <h5>🟣 System Process</h5>
+                        <p>The entire Booqy platform represented as a single process at the context level.</p>
+                    </div>
+                    <div class="legend-item">
+                        <h5>➡️ Data Flows</h5>
+                        <p>Information that moves between external entities and the system.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level 1 DFD -->
+            <div class="dfd-level" id="level-1">
+                <h2 class="level-title">Level 1 DFD - Main Processes</h2>
+                <div class="dfd-info">
+                    <h4>📋 System Decomposition</h4>
+                    <p>Breaks down the Booqy system into major processes, showing data stores and detailed data flows between processes.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    %% External Entities
+    STUDENT[👤 PLV Student]
+    ADMIN[👨‍💼 System Admin]
+    EMAIL_SYS[📧 Email System]
+    
+    %% Main Processes
+    P1[1.0<br/>🔐 User Authentication<br/>& Registration]
+    P2[2.0<br/>📚 Book Management<br/>& Catalog]
+    P3[3.0<br/>🤝 Transaction<br/>Processing]
+    P4[4.0<br/>💬 Communication<br/>Management]
+    P5[5.0<br/>💰 Credit System<br/>& Feedback]
+    P6[6.0<br/>🔔 Notification<br/>System]
+    P7[7.0<br/>📊 Monitoring<br/>& Analytics]
+    
+    %% Data Stores
+    DS1[(D1: Users)]
+    DS2[(D2: Books)]
+    DS3[(D3: Transactions)]
+    DS4[(D4: Messages)]
+    DS5[(D5: Credits)]
+    DS6[(D6: Notifications)]
+    
+    %% Student Data Flows
+    STUDENT -->|Registration Info| P1
+    STUDENT -->|Book Details| P2
+    STUDENT -->|Borrow Requests| P3
+    STUDENT -->|Chat Messages| P4
+    STUDENT -->|Ratings & Reviews| P5
+    
+    P1 -->|Login Status| STUDENT
+    P2 -->|Available Books| STUDENT
+    P3 -->|Transaction Updates| STUDENT
+    P4 -->|Messages| STUDENT
+    P5 -->|Credit Balance| STUDENT
+    P6 -->|Notifications| STUDENT
+    P7 -->|Dashboard Data| STUDENT
+    
+    %% Admin Data Flows
+    ADMIN -->|Verification Decisions| P1
+    ADMIN -->|Content Moderation| P2
+    P7 -->|System Reports| ADMIN
+    
+    %% Email System Flows
+    P1 -->|OTP Requests| EMAIL_SYS
+    P6 -->|Email Notifications| EMAIL_SYS
+    EMAIL_SYS -->|Delivery Status| P6
+    
+    %% Process to Data Store Flows
+    P1 <-->|User Data| DS1
+    P2 <-->|Book Data| DS2
+    P3 <-->|Transaction Data| DS3
+    P4 <-->|Message Data| DS4
+    P5 <-->|Credit Data| DS5
+    P6 <-->|Notification Data| DS6
+    
+    %% Inter-Process Data Flows
+    P1 -->|User Authentication| P2
+    P1 -->|User Authentication| P3
+    P2 -->|Book Availability| P3
+    P3 -->|Transaction Events| P4
+    P3 -->|Transaction Events| P5
+    P3 -->|Transaction Events| P6
+    P5 -->|Credit Updates| P6
+    P7 -->|Analytics Data| P6
+    
+    classDef entity fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef process fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef datastore fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
+    
+    class STUDENT,ADMIN,EMAIL_SYS entity
+    class P1,P2,P3,P4,P5,P6,P7 process
+    class DS1,DS2,DS3,DS4,DS5,DS6 datastore
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <h5>🟠 Processes</h5>
+                        <p>Major system functions that transform data. Numbered for reference (1.0, 2.0, etc.)</p>
+                    </div>
+                    <div class="legend-item">
+                        <h5>🟢 Data Stores</h5>
+                        <p>Repositories where data is stored. Labeled with D1, D2, etc.</p>
+                    </div>
+                    <div class="legend-item">
+                        <h5>🔵 External Entities</h5>
+                        <p>Sources or destinations of data outside the system boundary.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level 2 DFD - Authentication -->
+            <div class="dfd-level" id="level-2">
+                <h2 class="level-title">Level 2 DFD - User Authentication Process (1.0)</h2>
+                <div class="dfd-info">
+                    <h4>📋 Authentication Breakdown</h4>
+                    <p>Detailed view of the authentication process showing registration, verification, and login sub-processes.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    STUDENT[👤 PLV Student]
+    ADMIN[👨‍💼 System Admin]
+    EMAIL_SYS[📧 Email System]
+    
+    %% Sub-processes
+    P1_1[1.1<br/>📝 Registration<br/>Processing]
+    P1_2[1.2<br/>🔍 Email<br/>Validation]
+    P1_3[1.3<br/>📧 OTP<br/>Verification]
+    P1_4[1.4<br/>📄 Document<br/>Verification]
+    P1_5[1.5<br/>🔐 Login<br/>Processing]
+    P1_6[1.6<br/>🎯 Session<br/>Management]
+    
+    %% Data Stores
+    DS1[(D1: Users)]
+    DS1_TEMP[(D1-Temp: Pending Users)]
+    DS1_SESSION[(D1-Session: User Sessions)]
+    
+    %% Student Flows
+    STUDENT -->|Registration Data| P1_1
+    STUDENT -->|Login Credentials| P1_5
+    STUDENT -->|OTP Code| P1_3
+    
+    P1_1 -->|Registration Status| STUDENT
+    P1_5 -->|Login Result| STUDENT
+    P1_6 -->|Session Token| STUDENT
+    
+    %% Admin Flows
+    ADMIN -->|Verification Decision| P1_4
+    P1_4 -->|Verification Status| ADMIN
+    
+    %% Email System Flows
+    P1_3 -->|OTP Request| EMAIL_SYS
+    EMAIL_SYS -->|OTP Sent| P1_3
+    
+    %% Data Store Flows
+    P1_1 -->|Temp User Data| DS1_TEMP
+    P1_2 <-->|Email Check| DS1
+    P1_3 <-->|OTP Validation| DS1_TEMP
+    P1_4 <-->|Document Data| DS1_TEMP
+    P1_4 -->|Verified User| DS1
+    P1_5 <-->|User Credentials| DS1
+    P1_6 <-->|Session Data| DS1_SESSION
+    
+    %% Process Flows
+    P1_1 -->|Email Validation| P1_2
+    P1_2 -->|Valid Email| P1_3
+    P1_2 -->|Valid Email| P1_4
+    P1_3 -->|OTP Verified| P1_6
+    P1_4 -->|Doc Verified| P1_6
+    P1_5 -->|Valid Login| P1_6
+    
+    classDef entity fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef process fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef datastore fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
+    
+    class STUDENT,ADMIN,EMAIL_SYS entity
+    class P1_1,P1_2,P1_3,P1_4,P1_5,P1_6 process
+    class DS1,DS1_TEMP,DS1_SESSION datastore
+                </div>
+            </div>
+
+            <!-- Level 2 DFD - Transaction Processing -->
+            <div class="dfd-level" id="level-3">
+                <h2 class="level-title">Level 2 DFD - Transaction Processing (3.0)</h2>
+                <div class="dfd-info">
+                    <h4>📋 Transaction Breakdown</h4>
+                    <p>Detailed view of the transaction process from borrow request through completion, showing all sub-processes.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    STUDENT_B[👤 Borrower]
+    STUDENT_L[👤 Lender]
+    
+    %% Sub-processes
+    P3_1[3.1<br/>📖 Borrow Request<br/>Processing]
+    P3_2[3.2<br/>💰 Credit<br/>Validation]
+    P3_3[3.3<br/>👤 Lender Review<br/>& Approval]
+    P3_4[3.4<br/>📦 Pickup<br/>Coordination]
+    P3_5[3.5<br/>🔄 Return<br/>Processing]
+    P3_6[3.6<br/>⭐ Transaction<br/>Completion]
+    
+    %% Data Stores
+    DS2[(D2: Books)]
+    DS3[(D3: Transactions)]
+    DS5[(D5: Credits)]
+    DS4[(D4: Messages)]
+    
+    %% Borrower Flows
+    STUDENT_B -->|Borrow Request| P3_1
+    P3_1 -->|Request Status| STUDENT_B
+    P3_3 -->|Approval/Rejection| STUDENT_B
+    P3_4 -->|Pickup Details| STUDENT_B
+    P3_5 -->|Return Confirmation| STUDENT_B
+    
+    %% Lender Flows
+    P3_1 -->|New Request| STUDENT_L
+    STUDENT_L -->|Approval Decision| P3_3
+    STUDENT_L -->|Pickup Confirmation| P3_4
+    STUDENT_L -->|Return Processing| P3_5
+    P3_6 -->|Completion Notice| STUDENT_L
+    
+    %% Data Store Flows
+    P3_1 <-->|Book Availability| DS2
+    P3_1 -->|New Transaction| DS3
+    P3_2 <-->|Credit Check| DS5
+    P3_3 <-->|Transaction Update| DS3
+    P3_4 <-->|Status Update| DS3
+    P3_4 -->|Chat Creation| DS4
+    P3_5 <-->|Return Data| DS3
+    P3_6 <-->|Final Status| DS3
+    P3_6 -->|Book Available| DS2
+    
+    %% Process Flows
+    P3_1 -->|Credit Check| P3_2
+    P3_2 -->|Valid Credits| P3_3
+    P3_3 -->|Approved| P3_4
+    P3_4 -->|Picked Up| P3_5
+    P3_5 -->|Returned| P3_6
+    
+    classDef entity fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef process fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef datastore fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
+    
+    class STUDENT_B,STUDENT_L entity
+    class P3_1,P3_2,P3_3,P3_4,P3_5,P3_6 process
+    class DS2,DS3,DS4,DS5 datastore
+                </div>
+            </div>
+
+            <!-- Data Dictionary -->
+            <div class="dfd-level" id="level-4">
+                <h2 class="level-title">Data Dictionary & Specifications</h2>
+                
+                <div class="data-dictionary">
+                    <h3>📊 Data Flows</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data Flow</th>
+                                <th>Description</th>
+                                <th>Composition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Registration Data</strong></td>
+                                <td>User signup information</td>
+                                <td>email + password + name + student_id</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Book Details</strong></td>
+                                <td>Book listing information</td>
+                                <td>title + author + isbn + condition + photos + credits</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Borrow Request</strong></td>
+                                <td>Request to borrow a book</td>
+                                <td>book_id + message + contact + pickup_method + return_date</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Transaction Update</strong></td>
+                                <td>Status changes in transactions</td>
+                                <td>transaction_id + status + timestamp + notes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Chat Messages</strong></td>
+                                <td>Real-time communication</td>
+                                <td>sender_id + receiver_id + message + timestamp</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Credit Data</strong></td>
+                                <td>Credit balance and history</td>
+                                <td>user_id + credits + transaction_type + amount + reason</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Notifications</strong></td>
+                                <td>System alerts and updates</td>
+                                <td>user_id + type + message + timestamp + read_status</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="data-dictionary">
+                    <h3>🗄️ Data Stores</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Store</th>
+                                <th>Description</th>
+                                <th>Key Fields</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>D1: Users</strong></td>
+                                <td>User account information</td>
+                                <td>user_id, email, password_hash, name, credits, verification_status</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D2: Books</strong></td>
+                                <td>Book catalog and availability</td>
+                                <td>book_id, owner_id, title, author, isbn, condition, credits_required, status</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D3: Transactions</strong></td>
+                                <td>Borrowing transactions</td>
+                                <td>transaction_id, book_id, borrower_id, lender_id, status, dates</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D4: Messages</strong></td>
+                                <td>Chat communications</td>
+                                <td>message_id, transaction_id, sender_id, content, timestamp</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D5: Credits</strong></td>
+                                <td>Credit balances and history</td>
+                                <td>user_id, current_credits, transaction_log</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D6: Notifications</strong></td>
+                                <td>System notifications</td>
+                                <td>notification_id, user_id, type, message, timestamp, read</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="data-dictionary">
+                    <h3>⚙️ Process Specifications</h3>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <h5>1.0: User Authentication & Registration</h5>
+                            <p><strong>Input:</strong> Registration data, login credentials, verification documents</p>
+                            <p><strong>Output:</strong> User authentication status, session tokens</p>
+                            <p><strong>Logic:</strong> Validate PLV email, process verification, manage user sessions</p>
+                        </div>
+                        <div class="legend-item">
+                            <h5>2.0: Book Management & Catalog</h5>
+                            <p><strong>Input:</strong> Book details, search queries, availability updates</p>
+                            <p><strong>Output:</strong> Book listings, search results, availability status</p>
+                            <p><strong>Logic:</strong> Validate book data, manage catalog, process search filters</p>
+                        </div>
+                        <div class="legend-item">
+                            <h5>3.0: Transaction Processing</h5>
+                            <p><strong>Input:</strong> Borrow requests, approval decisions, status updates</p>
+                            <p><strong>Output:</strong> Transaction status, notifications, completion confirmations</p>
+                            <p><strong>Logic:</strong> Validate credits, process approvals, track transaction lifecycle</p>
+                        </div>
+                        <div class="legend-item">
+                            <h5>4.0: Communication Management</h5>
+                            <p><strong>Input:</strong> Chat messages, transaction events</p>
+                            <p><strong>Output:</strong> Real-time messages, chat room creation</p>
+                            <p><strong>Logic:</strong> Route messages, manage chat rooms, track read status</p>
+                        </div>
+                        <div class="legend-item">
+                            <h5>5.0: Credit System & Feedback</h5>
+                            <p><strong>Input:</strong> Ratings, reviews, transaction outcomes</p>
+                            <p><strong>Output:</strong> Credit updates, reputation scores</p>
+                            <p><strong>Logic:</strong> Calculate credit changes, process feedback, update balances</p>
+                        </div>
+                        <div class="legend-item">
+                            <h5>6.0: Notification System</h5>
+                            <p><strong>Input:</strong> System events, user actions</p>
+                            <p><strong>Output:</strong> Email notifications, in-app alerts, badge updates</p>
+                            <p><strong>Logic:</strong> Generate notifications, route to appropriate channels, track delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 0;
+
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+
+        function showLevel(levelIndex) {
+            // Hide all levels
+            document.querySelectorAll('.dfd-level').forEach(level => {
+                level.classList.remove('active');
+            });
+            
+            // Show selected level
+            document.getElementById(`level-${levelIndex}`).classList.add('active');
+            
+            // Update level buttons
+            document.querySelectorAll('.level-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === levelIndex);
+            });
+            
+            currentLevel = levelIndex;
+        }
+
+        // Smooth scrolling and animations
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease-in-out';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

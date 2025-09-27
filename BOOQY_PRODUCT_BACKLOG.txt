@@ -1,0 +1,770 @@
+================================================================================
+                    BOOQY DEVELOPMENT SPRINT - PRODUCT BACKLOG
+================================================================================
+Smart Academic Book Exchange Platform for PLV Students
+Complete Development Roadmap with Story Points and Acceptance Criteria
+================================================================================
+
+EPIC OVERVIEW:
+Booqy - Smart Academic Book Exchange Platform for PLV students with credit-based 
+borrowing, real-time chat, and OCR verification.
+
+Total Story Points: 209
+Total Duration: 12 weeks (6 two-week sprints)
+
+================================================================================
+                            SPRINT 1: FOUNDATION & SETUP
+                                Total: 34 Story Points
+================================================================================
+
+1. GIT REPOSITORY SETUP & PROJECT STRUCTURE
+   Story Points: 3 | Priority: Highest
+   
+   User Story: As a development team, we need a properly configured git 
+   repository and project structure to collaborate effectively.
+   
+   Acceptance Criteria:
+   - Initialize git repository with proper .gitignore
+   - Create folder structure: /public, /src, /config, /uploads, /tests
+   - Set up package.json with all required dependencies
+   - Configure environment variables template (.env.example)
+   - Create README.md with setup instructions
+   - Set up development and production branches
+   - Configure git hooks for code quality
+   
+   Dependencies: None
+
+2. DATABASE SCHEMA DESIGN & SETUP
+   Story Points: 8 | Priority: Highest
+   
+   User Story: As a system, I need a robust database schema to store all user, 
+   book, and transaction data.
+   
+   Acceptance Criteria:
+   - Design and create users table with verification fields
+   - Design and create books table with credit requirements
+   - Design and create transactions table with complete workflow states
+   - Design and create chats and chat_messages tables
+   - Design and create feedback and notifications tables
+   - Design and create verification_documents table for OCR
+   - Create database indexes for performance
+   - Set up foreign key relationships
+   - Create database migration scripts
+   - Populate with sample data for testing
+   
+   Dependencies: Git Repository Setup
+
+3. BASIC EXPRESS SERVER & MIDDLEWARE SETUP
+   Story Points: 5 | Priority: Highest
+   
+   User Story: As a developer, I need a properly configured Express server 
+   with security middleware.
+   
+   Acceptance Criteria:
+   - Set up Express server with proper error handling
+   - Configure CORS, Helmet, and rate limiting
+   - Set up request logging and validation middleware
+   - Configure file upload handling with Multer
+   - Set up environment-based configuration
+   - Create health check endpoint
+   - Configure static file serving
+   - Set up graceful shutdown handling
+   
+   Dependencies: Database Schema Setup
+
+4. AUTHENTICATION SYSTEM FOUNDATION
+   Story Points: 8 | Priority: Highest
+   
+   User Story: As a PLV student, I need to register and login securely with 
+   my PLV email.
+   
+   Acceptance Criteria:
+   - Create registration endpoint with PLV email validation
+   - Implement password hashing with bcrypt
+   - Create JWT token generation and validation
+   - Implement login endpoint with proper error handling
+   - Create authentication middleware for protected routes
+   - Set up password strength validation
+   - Implement logout functionality
+   - Create session management system
+   
+   Dependencies: Express Server Setup
+
+5. BASIC FRONTEND STRUCTURE & LANDING PAGE
+   Story Points: 5 | Priority: High
+   
+   User Story: As a visitor, I need an attractive landing page that explains 
+   Booqy and allows registration/login.
+   
+   Acceptance Criteria:
+   - Create responsive HTML structure with modern CSS
+   - Implement Booqy branding and color scheme
+   - Create navigation header with logo and menu
+   - Design hero section with call-to-action
+   - Create features section explaining the platform
+   - Implement registration and login modals
+   - Add animations and micro-interactions
+   - Ensure mobile responsiveness
+   
+   Dependencies: Authentication System
+
+6. USER REGISTRATION WITH FORM VALIDATION
+   Story Points: 5 | Priority: High
+   
+   User Story: As a PLV student, I need to register with my student details 
+   and choose a verification method.
+   
+   Acceptance Criteria:
+   - Create registration form with all required fields
+   - Implement client-side validation for all inputs
+   - Validate PLV email format (@plv.edu.ph)
+   - Implement password confirmation matching
+   - Create student ID format validation
+   - Show verification method selection modal
+   - Display appropriate error messages
+   - Implement form submission with loading states
+   
+   Dependencies: Basic Frontend Structure
+
+================================================================================
+                        SPRINT 2: VERIFICATION & CORE FEATURES
+                                Total: 42 Story Points
+================================================================================
+
+7. OCR DOCUMENT VERIFICATION SYSTEM
+   Story Points: 13 | Priority: Highest
+   
+   User Story: As a PLV student, I need to verify my identity by uploading 
+   my student ID for OCR processing.
+   
+   Acceptance Criteria:
+   - Install and configure Tesseract OCR
+   - Create document upload interface (front/back of ID)
+   - Implement file validation (JPG, PNG, PDF, max 5MB)
+   - Create OCR processing endpoint using Tesseract
+   - Extract text from uploaded documents
+   - Validate extracted student ID against registration data
+   - Store OCR results and confidence scores
+   - Create admin review interface for low-confidence results
+   - Implement automatic verification for high-confidence matches
+   - Create verification status tracking
+   - Handle OCR errors gracefully
+   - Create verification history logging
+   
+   Dependencies: User Registration
+
+8. EMAIL OTP VERIFICATION SYSTEM
+   Story Points: 8 | Priority: High
+   
+   User Story: As a PLV student, I can verify my account using email OTP 
+   as an alternative to document upload.
+   
+   Acceptance Criteria:
+   - Configure Nodemailer for PLV email system
+   - Generate 6-digit OTP with 10-minute expiry
+   - Create OTP email template with branding
+   - Implement OTP input interface with countdown timer
+   - Create OTP validation endpoint
+   - Implement resend functionality with rate limiting
+   - Handle expired OTP scenarios
+   - Create verification success/failure flows
+   
+   Dependencies: Authentication System
+
+9. USER DASHBOARD & PROFILE SYSTEM
+   Story Points: 8 | Priority: High
+   
+   User Story: As a verified user, I need a dashboard to view my profile, 
+   credits, and account statistics.
+   
+   Acceptance Criteria:
+   - Create responsive dashboard layout
+   - Display user profile with avatar upload
+   - Show current credit balance prominently
+   - Display verification status badge
+   - Create user statistics section (books listed, borrowed, lent)
+   - Implement profile editing functionality
+   - Create password change feature
+   - Add notification preferences
+   - Show recent activity feed
+   
+   Dependencies: Verification Systems
+
+10. BOOK MANAGEMENT SYSTEM
+    Story Points: 13 | Priority: High
+    
+    User Story: As a verified user, I can add, edit, and manage my book 
+    listings with credit requirements.
+    
+    Acceptance Criteria:
+    - Create "Add Book" modal with comprehensive form
+    - Implement book image upload with preview
+    - Create credit requirement selection with smart suggestions
+    - Implement book condition selection (Excellent, Good, Fair)
+    - Create ISBN validation and auto-fill functionality
+    - Implement book editing functionality for owners
+    - Create book deletion with confirmation
+    - Display user's book collection with status indicators
+    - Implement book availability toggle
+    - Create book search and filtering
+    - Add book categorization by subject/course
+    
+    Dependencies: User Dashboard
+
+================================================================================
+                            SPRINT 3: TRANSACTION SYSTEM
+                                Total: 39 Story Points
+================================================================================
+
+11. CREDIT SYSTEM IMPLEMENTATION
+    Story Points: 8 | Priority: Highest
+    
+    User Story: As a user, I need a credit system that tracks my borrowing 
+    reputation and determines book access.
+    
+    Acceptance Criteria:
+    - Initialize new users with 100 credits
+    - Implement credit requirement checking before borrow requests
+    - Create credit adjustment system based on feedback ratings
+    - Implement timeliness-based credit rewards/penalties
+    - Create credit history logging
+    - Display credit balance with explanatory tooltips
+    - Implement credit-based book access restrictions
+    - Create credit earning guidelines for users
+    
+    Dependencies: Book Management System
+
+12. BOOK BROWSING & SEARCH SYSTEM
+    Story Points: 8 | Priority: High
+    
+    User Story: As a user, I can browse and search for books based on my 
+    credit level and requirements.
+    
+    Acceptance Criteria:
+    - Create book catalog with grid/list view options
+    - Implement search functionality (title, author, ISBN, subject)
+    - Create filtering by condition, credit requirement, availability
+    - Display credit requirements prominently on book cards
+    - Show availability status and owner information
+    - Implement credit-based access indicators
+    - Create book detail view with full information
+    - Add "Request to Borrow" button for eligible books
+    
+    Dependencies: Credit System
+
+13. BORROW REQUEST SYSTEM
+    Story Points: 13 | Priority: Highest
+    
+    User Story: As a borrower, I can request to borrow books by providing 
+    detailed information to the lender.
+    
+    Acceptance Criteria:
+    - Create comprehensive borrow request modal
+    - Implement credit validation before request submission
+    - Collect borrower contact information and address
+    - Allow pickup method selection (campus, delivery, etc.)
+    - Implement preferred pickup location and time
+    - Collect detailed reason for borrowing (min 10 chars)
+    - Set expected return date (1 week to 1 month)
+    - Create request submission with loading states
+    - Implement maximum active borrows limit (3)
+    - Send notifications to lender
+    - Create request tracking for borrowers
+    
+    Dependencies: Book Browsing System
+
+14. LENDER DASHBOARD & REQUEST MANAGEMENT
+    Story Points: 10 | Priority: High
+    
+    User Story: As a lender, I need to review and manage incoming borrow 
+    requests efficiently.
+    
+    Acceptance Criteria:
+    - Create three-tab interface (Incoming, My Requests, Active Chats)
+    - Display detailed request cards with borrower information
+    - Show pickup preferences, contact details, and request message
+    - Implement one-click approve/reject functionality
+    - Allow optional rejection reason input
+    - Create request status tracking and history
+    - Display real-time badge counts for pending requests
+    - Implement request filtering and sorting
+    - Create bulk actions for multiple requests
+    
+    Dependencies: Borrow Request System
+
+================================================================================
+                        SPRINT 4: COMMUNICATION & FEEDBACK
+                                Total: 36 Story Points
+================================================================================
+
+15. INTEGRATED CHAT SYSTEM
+    Story Points: 13 | Priority: High
+    
+    User Story: As approved borrower/lender, I can communicate through a 
+    secure chat system linked to the transaction.
+    
+    Acceptance Criteria:
+    - Auto-create chat room when request is approved
+    - Implement real-time messaging interface
+    - Create message bubbles with sender identification
+    - Implement message read status tracking
+    - Add system messages for transaction milestones
+    - Create unread message counters and notifications
+    - Implement chat history preservation
+    - Add message timestamp display
+    - Create mobile-responsive chat interface
+    - Implement message character limits and validation
+    
+    Dependencies: Lender Dashboard
+
+16. TRANSACTION STATUS MANAGEMENT
+    Story Points: 8 | Priority: High
+    
+    User Story: As a user, I can track and update transaction status through 
+    the complete borrowing lifecycle.
+    
+    Acceptance Criteria:
+    - Implement transaction state machine (Pending → Approved → Borrowed → 
+      Returned → Completed)
+    - Create "Mark as Borrowed" functionality for lenders
+    - Implement "Mark as Returned" with condition assessment
+    - Create transaction timeline view
+    - Add status change notifications
+    - Implement overdue book tracking
+    - Create return reminders and alerts
+    - Display transaction progress indicators
+    
+    Dependencies: Chat System
+
+17. FEEDBACK & RATING SYSTEM
+    Story Points: 10 | Priority: High
+    
+    User Story: As a user, I can provide and receive feedback to build trust 
+    and improve the platform.
+    
+    Acceptance Criteria:
+    - Create comprehensive feedback form (5-star ratings)
+    - Implement book condition rating
+    - Add return timeliness assessment
+    - Create written feedback with character limits
+    - Implement mutual feedback requirement
+    - Display user feedback history and averages
+    - Create feedback-based credit adjustments
+    - Implement feedback dispute system
+    - Add feedback moderation for inappropriate content
+    
+    Dependencies: Transaction Status Management
+
+18. REPORT & MODERATION SYSTEM
+    Story Points: 5 | Priority: Medium
+    
+    User Story: As a user, I can report inappropriate behavior or content 
+    for admin review.
+    
+    Acceptance Criteria:
+    - Create report functionality in chat and profiles
+    - Implement report categories (spam, harassment, scam, etc.)
+    - Add detailed description field for reports
+    - Create admin review dashboard
+    - Implement report status tracking
+    - Add user protection against malicious reports
+    - Create automated moderation for obvious violations
+    
+    Dependencies: Feedback System
+
+================================================================================
+                        SPRINT 5: ADVANCED FEATURES & POLISH
+                                Total: 33 Story Points
+================================================================================
+
+19. NOTIFICATION SYSTEM
+    Story Points: 8 | Priority: Medium
+    
+    User Story: As a user, I need real-time notifications for all important 
+    platform activities.
+    
+    Acceptance Criteria:
+    - Create notification database schema
+    - Implement real-time notification generation
+    - Create notification center with categorization
+    - Add email notifications for critical events
+    - Implement notification preferences and settings
+    - Create notification badges and counters
+    - Add notification history and archiving
+    - Implement push notifications (future enhancement)
+    
+    Dependencies: Report System
+
+20. MONITORING DASHBOARD
+    Story Points: 8 | Priority: Medium
+    
+    User Story: As a user, I need a comprehensive dashboard to monitor all 
+    my active transactions and activities.
+    
+    Acceptance Criteria:
+    - Create active transactions overview
+    - Implement auto-refresh every 30 seconds
+    - Add manual refresh controls with loading states
+    - Display pending feedback requirements
+    - Show overdue books and alerts
+    - Create transaction history with filtering
+    - Add export functionality for records
+    - Implement data visualization for statistics
+    
+    Dependencies: Notification System
+
+21. ADVANCED SEARCH & FILTERING
+    Story Points: 5 | Priority: Medium
+    
+    User Story: As a user, I can find books efficiently using advanced search 
+    and filtering options.
+    
+    Acceptance Criteria:
+    - Implement advanced search with multiple criteria
+    - Add autocomplete for book titles and authors
+    - Create saved search functionality
+    - Implement search result sorting options
+    - Add recently viewed books section
+    - Create book recommendation system
+    - Implement search analytics and popular books
+    
+    Dependencies: Monitoring Dashboard
+
+22. MOBILE OPTIMIZATION & PWA FEATURES
+    Story Points: 8 | Priority: Medium
+    
+    User Story: As a mobile user, I need a fully optimized mobile experience 
+    with offline capabilities.
+    
+    Acceptance Criteria:
+    - Optimize all interfaces for mobile devices
+    - Implement touch-friendly interactions
+    - Create mobile-specific navigation patterns
+    - Add offline functionality for basic features
+    - Implement service worker for caching
+    - Create app-like experience with PWA manifest
+    - Optimize images and assets for mobile
+    - Add mobile-specific features (camera integration)
+    
+    Dependencies: Advanced Search
+
+23. PERFORMANCE OPTIMIZATION & SECURITY HARDENING
+    Story Points: 4 | Priority: Medium
+    
+    User Story: As a platform user, I need fast, secure, and reliable service.
+    
+    Acceptance Criteria:
+    - Implement database query optimization
+    - Add response caching strategies
+    - Optimize frontend asset loading
+    - Implement security headers and HTTPS
+    - Add input sanitization and XSS protection
+    - Create rate limiting for all endpoints
+    - Implement SQL injection prevention
+    - Add comprehensive error logging
+    
+    Dependencies: Mobile Optimization
+
+================================================================================
+                        SPRINT 6: TESTING & DEPLOYMENT
+                                Total: 25 Story Points
+================================================================================
+
+24. COMPREHENSIVE TESTING SUITE
+    Story Points: 13 | Priority: High
+    
+    User Story: As a development team, we need comprehensive testing to ensure 
+    platform reliability.
+    
+    Acceptance Criteria:
+    - Create unit tests for all API endpoints
+    - Implement integration tests for user workflows
+    - Add frontend component testing
+    - Create end-to-end testing scenarios
+    - Implement OCR accuracy testing
+    - Add performance and load testing
+    - Create security penetration testing
+    - Implement automated testing pipeline
+    
+    Dependencies: Performance Optimization
+
+25. DOCUMENTATION & USER GUIDES
+    Story Points: 5 | Priority: Medium
+    
+    User Story: As a user and developer, I need comprehensive documentation 
+    for using and maintaining the platform.
+    
+    Acceptance Criteria:
+    - Create user manual with screenshots
+    - Write API documentation with examples
+    - Create developer setup guide
+    - Add troubleshooting guides
+    - Create video tutorials for key features
+    - Write deployment documentation
+    - Add FAQ section for common issues
+    
+    Dependencies: Testing Suite
+
+26. PRODUCTION DEPLOYMENT & MONITORING
+    Story Points: 7 | Priority: High
+    
+    User Story: As a platform owner, I need the system deployed securely 
+    with proper monitoring.
+    
+    Acceptance Criteria:
+    - Set up production server environment
+    - Configure database with backups
+    - Implement SSL certificates and security
+    - Set up application monitoring and logging
+    - Create deployment automation scripts
+    - Implement health checks and alerts
+    - Configure domain and DNS settings
+    - Create disaster recovery procedures
+    
+    Dependencies: Documentation
+
+================================================================================
+                                SPRINT SUMMARY
+================================================================================
+
+Sprint 1: Foundation & Setup       - 34 Story Points - 2 weeks
+Sprint 2: Verification & Core       - 42 Story Points - 2 weeks
+Sprint 3: Transaction System        - 39 Story Points - 2 weeks
+Sprint 4: Communication & Feedback  - 36 Story Points - 2 weeks
+Sprint 5: Advanced Features         - 33 Story Points - 2 weeks
+Sprint 6: Testing & Deployment      - 25 Story Points - 2 weeks
+
+TOTAL: 209 Story Points - 12 weeks
+
+================================================================================
+                                TECHNICAL STACK
+================================================================================
+
+Frontend: HTML5, CSS3, JavaScript (ES6+), Progressive Web App
+Backend: Node.js, Express.js
+Database: MySQL with proper indexing
+Authentication: JWT with bcrypt password hashing
+File Upload: Multer with validation
+OCR: Tesseract.js for document verification
+Email: Nodemailer for OTP and notifications
+Security: Helmet, CORS, Rate Limiting, Input Validation
+
+================================================================================
+                            DEFINITION OF DONE
+================================================================================
+
+For each user story to be considered complete:
+- All acceptance criteria met
+- Code reviewed and approved
+- Unit tests written and passing
+- Integration tests passing
+- Security review completed
+- Performance benchmarks met
+- Documentation updated
+- Deployed to staging environment
+- User acceptance testing completed
+
+================================================================================
+                        ACCEPTANCE CRITERIA SUMMARY
+================================================================================
+
+SPRINT 1: FOUNDATION & SETUP
+============================
+
+Git & Project Setup:
+- Initialize repository with proper structure and .gitignore
+- Configure package.json with dependencies and environment templates
+- Set up development/production branches with git hooks
+
+Database Schema:
+- Create 7 core tables: users, books, transactions, chats, feedback, 
+  notifications, verification_documents
+- Implement foreign keys, indexes, and sample data
+- Create migration scripts for version control
+
+Express Server:
+- Configure security middleware (CORS, Helmet, rate limiting)
+- Set up file upload, logging, and error handling
+- Create health check and graceful shutdown
+
+Authentication Foundation:
+- PLV email validation and JWT token system
+- Password hashing with bcrypt and session management
+- Protected route middleware and logout functionality
+
+Frontend Structure:
+- Responsive landing page with Booqy branding
+- Registration/login modals with animations
+- Mobile-responsive design with modern UI
+
+User Registration:
+- Complete form validation (PLV email, password, student ID)
+- Verification method selection modal
+- Client-side validation with error messaging
+
+SPRINT 2: VERIFICATION & CORE FEATURES
+======================================
+
+OCR Document Verification:
+- Tesseract OCR integration for student ID processing
+- File upload validation (JPG/PNG/PDF, max 5MB)
+- Text extraction with confidence scoring
+- Admin review interface for low-confidence results
+- Automatic verification for high-confidence matches
+
+Email OTP System:
+- 6-digit OTP with 10-minute expiry
+- Branded email templates and countdown timer interface
+- Resend functionality with rate limiting
+- Comprehensive error handling
+
+User Dashboard:
+- Profile management with avatar upload
+- Credit balance display with verification badges
+- User statistics and activity feed
+- Password change and notification preferences
+
+Book Management:
+- Comprehensive add/edit book forms with image upload
+- Smart credit requirement suggestions based on condition
+- ISBN validation and auto-fill functionality
+- Book collection display with status indicators
+
+SPRINT 3: TRANSACTION SYSTEM
+============================
+
+Credit System:
+- Initialize users with 100 credits
+- Credit requirement checking and adjustment system
+- Feedback-based credit rewards/penalties
+- Credit history logging and access restrictions
+
+Book Browsing:
+- Search functionality (title, author, ISBN, subject)
+- Filtering by condition, credit requirement, availability
+- Credit-based access indicators
+- Grid/list view options with detailed book views
+
+Borrow Request System:
+- Comprehensive request modal with credit validation
+- Contact information and pickup preference collection
+- Maximum 3 active borrows limit
+- Request tracking and notification system
+
+Lender Dashboard:
+- Three-tab interface (Incoming, My Requests, Active Chats)
+- Detailed request cards with borrower information
+- One-click approve/reject with optional reasons
+- Real-time badge counts and filtering options
+
+SPRINT 4: COMMUNICATION & FEEDBACK
+==================================
+
+Integrated Chat System:
+- Auto-create chat rooms on request approval
+- Real-time messaging with read status tracking
+- System messages for transaction milestones
+- Mobile-responsive interface with message history
+
+Transaction Status Management:
+- Complete state machine (Pending → Approved → Borrowed → Returned → Completed)
+- Status change functionality for lenders
+- Transaction timeline and progress indicators
+- Overdue tracking with reminders
+
+Feedback & Rating System:
+- 5-star rating system with book condition assessment
+- Return timeliness evaluation
+- Mutual feedback requirement
+- Credit adjustments based on feedback
+
+Report & Moderation:
+- Report functionality with multiple categories
+- Admin review dashboard with status tracking
+- User protection against malicious reports
+- Automated moderation for violations
+
+SPRINT 5: ADVANCED FEATURES & POLISH
+====================================
+
+Notification System:
+- Real-time notification generation and categorization
+- Email notifications for critical events
+- Notification preferences and history
+- Badge counters and archiving
+
+Monitoring Dashboard:
+- Active transactions overview with auto-refresh (30s)
+- Manual refresh controls with loading states
+- Pending feedback and overdue book alerts
+- Transaction history with export functionality
+
+Advanced Search & Filtering:
+- Multi-criteria search with autocomplete
+- Saved searches and recommendation system
+- Recently viewed books section
+- Search analytics and popular books
+
+Mobile Optimization & PWA:
+- Touch-friendly mobile interfaces
+- Offline functionality with service worker
+- PWA manifest for app-like experience
+- Mobile-specific features (camera integration)
+
+Performance & Security:
+- Database query optimization and response caching
+- Security headers, HTTPS, and input sanitization
+- Rate limiting and SQL injection prevention
+- Comprehensive error logging
+
+SPRINT 6: TESTING & DEPLOYMENT
+==============================
+
+Testing Suite:
+- Unit tests for all API endpoints
+- Integration and end-to-end testing scenarios
+- OCR accuracy and performance testing
+- Security penetration testing with automated pipeline
+
+Documentation:
+- User manual with screenshots and video tutorials
+- API documentation with examples
+- Developer setup and troubleshooting guides
+- FAQ section for common issues
+
+Production Deployment:
+- Secure server environment with SSL certificates
+- Database backups and monitoring setup
+- Deployment automation and health checks
+- Disaster recovery procedures
+
+KEY VALIDATION REQUIREMENTS
+============================
+
+Security Standards:
+- All passwords hashed with bcrypt
+- JWT tokens for authentication
+- Input validation and XSS protection
+- Rate limiting on all endpoints
+
+User Experience Standards:
+- Mobile-responsive design
+- Loading states for all async operations
+- Error messages with clear guidance
+- Real-time updates and notifications
+
+Data Integrity Standards:
+- Foreign key relationships maintained
+- Transaction state consistency
+- Credit balance accuracy
+- File upload validation and security
+
+Performance Standards:
+- Page load times under 3 seconds
+- Database queries optimized with indexes
+- Image optimization for mobile
+- Caching strategies implemented
+
+================================================================================
+                                    END
+================================================================================

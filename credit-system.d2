@@ -1,0 +1,147 @@
+# Credit System Flow - D2 Format
+# Booqy Book Exchange Platform
+
+title: |md
+  # 💰 Credit System Flow
+  Automatic Credit Calculation & Updates
+|
+
+# Entry Points
+user_action: User Action {shape: circle; style.fill: "#2196f3"}
+
+# Event Types
+event_type: Event Type? {shape: diamond}
+
+feedback_received: |md
+  **Feedback Processing**
+  User receives rating
+|
+
+book_returned: |md
+  **Return Processing**
+  Book return assessment
+|
+
+registration: |md
+  **Initial Registration**
+  Set Initial Credits: 100
+|
+
+# Feedback Calculations
+feedback_calc: Rating Calculation? {shape: diamond}
+
+five_stars: |md
+  **5 Stars**
+  +3 Credits
+  Excellent service
+|
+
+four_stars: |md
+  **4 Stars**
+  +1 Credit
+  Good service
+|
+
+poor_rating: |md
+  **≤2 Stars**
+  -2 Credits
+  Poor service
+|
+
+# Return Calculations
+return_calc: Return Assessment? {shape: diamond}
+
+on_time: |md
+  **On Time**
+  +2 Credits
+  Responsible borrower
+|
+
+late_return: |md
+  **Late Return**
+  -1 Credit/day
+  (max -10 credits)
+|
+
+excellent_condition: |md
+  **Excellent Condition**
+  +1 Credit
+  Well maintained
+|
+
+damaged_book: |md
+  **Damaged Book**
+  -5 Credits
+  Poor care
+|
+
+# Processing
+update_credits: |md
+  **Update User Credits**
+  Apply calculated changes
+  Minimum: 0 credits
+|
+
+log_history: |md
+  **Log Credit History**
+  Track all changes
+  Audit trail
+|
+
+send_notification: |md
+  **Send Notification**
+  Inform user of changes
+  Badge updates
+|
+
+credits_updated: Credits Updated {shape: circle; style.fill: "#4caf50"}
+
+# Main Flow
+user_action -> event_type
+
+event_type -> feedback_received: Feedback Received
+event_type -> book_returned: Book Returned  
+event_type -> registration: Initial Registration
+
+# Feedback Branch
+feedback_received -> feedback_calc
+feedback_calc -> five_stars: 5 Stars
+feedback_calc -> four_stars: 4 Stars
+feedback_calc -> poor_rating: ≤2 Stars
+
+# Return Branch
+book_returned -> return_calc
+return_calc -> on_time: On Time
+return_calc -> late_return: Late
+return_calc -> excellent_condition: Excellent Condition
+return_calc -> damaged_book: Damaged
+
+# Convergence
+five_stars -> update_credits
+four_stars -> update_credits
+poor_rating -> update_credits
+on_time -> update_credits
+late_return -> update_credits
+excellent_condition -> update_credits
+damaged_book -> update_credits
+registration -> update_credits
+
+# Final Processing
+update_credits -> log_history -> send_notification -> credits_updated
+
+# Styling - Positive Actions
+five_stars.style: {fill: "#c8e6c9"; stroke: "#4caf50"; stroke-width: 2}
+four_stars.style: {fill: "#c8e6c9"; stroke: "#4caf50"; stroke-width: 2}
+on_time.style: {fill: "#c8e6c9"; stroke: "#4caf50"; stroke-width: 2}
+excellent_condition.style: {fill: "#c8e6c9"; stroke: "#4caf50"; stroke-width: 2}
+registration.style: {fill: "#c8e6c9"; stroke: "#4caf50"; stroke-width: 2}
+
+# Styling - Negative Actions
+poor_rating.style: {fill: "#ffcdd2"; stroke: "#f44336"; stroke-width: 2}
+late_return.style: {fill: "#ffcdd2"; stroke: "#f44336"; stroke-width: 2}
+damaged_book.style: {fill: "#ffcdd2"; stroke: "#f44336"; stroke-width: 2}
+
+# Styling - Neutral Processing
+update_credits.style: {fill: "#e3f2fd"; stroke: "#2196f3"; stroke-width: 2}
+log_history.style: {fill: "#e3f2fd"; stroke: "#2196f3"; stroke-width: 2}
+send_notification.style: {fill: "#e3f2fd"; stroke: "#2196f3"; stroke-width: 2}

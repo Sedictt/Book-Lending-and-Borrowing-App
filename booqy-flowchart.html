@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booqy System Flowchart - Interactive Diagram</title>
+    <script src="https://unpkg.com/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .diagram-section {
+            margin-bottom: 50px;
+            background: #fafafa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .mermaid {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .navigation {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .nav-button {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .description {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .description h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .nav-button {
+                display: block;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Booqy System Flowchart</h1>
+            <p>Smart Academic Book Exchange Platform - Complete System Overview</p>
+        </div>
+
+        <div class="content">
+            <div class="navigation">
+                <a href="#overview" class="nav-button">🏗️ System Overview</a>
+                <a href="#user-journey" class="nav-button">👤 User Journey</a>
+                <a href="#complete-process" class="nav-button">📋 Complete Process Flow</a>
+                <a href="#transaction-flow" class="nav-button">🔄 Transaction Flow</a>
+                <a href="#credit-system" class="nav-button">💰 Credit System</a>
+                <a href="#real-time" class="nav-button">📱 Real-Time Features</a>
+            </div>
+
+            <div id="overview" class="diagram-section">
+                <h2 class="section-title">🏗️ System Architecture Overview</h2>
+                <div class="description">
+                    <h4>High-Level System Components</h4>
+                    <p>This diagram shows the main components of the Booqy platform and how they interact to provide a seamless book exchange experience.</p>
+                </div>
+                <div class="mermaid">
+graph TB
+    subgraph "🎯 Booqy Platform"
+        Frontend["🎨 Frontend<br/>Modern Web Interface<br/>Real-time Updates"]
+        Backend["⚙️ Backend<br/>Node.js/Express<br/>REST API"]
+        Database["🗄️ Database<br/>MySQL<br/>Secure Storage"]
+    end
+    
+    subgraph "👥 User Management"
+        Auth["🔐 Authentication<br/>PLV Email Verification<br/>JWT Tokens"]
+        Profile["👤 Profile System<br/>Credits & Verification<br/>Settings Management"]
+    end
+    
+    subgraph "📚 Book Operations"
+        BookMgmt["📖 Book Management<br/>CRUD Operations<br/>Search & Filter"]
+        Transaction["🤝 Transaction System<br/>Borrow/Lend Workflow<br/>Status Tracking"]
+    end
+    
+    subgraph "💬 Communication"
+        Chat["💬 Chat System<br/>Real-time Messaging<br/>Transaction Coordination"]
+        Notifications["🔔 Notifications<br/>Status Updates<br/>Badge Management"]
+    end
+    
+    Frontend --> Backend
+    Backend --> Database
+    Backend --> Auth
+    Auth --> Profile
+    Backend --> BookMgmt
+    BookMgmt --> Transaction
+    Transaction --> Chat
+    Backend --> Notifications
+    
+    classDef frontend fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef backend fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    classDef database fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+    classDef user fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef book fill:#e0f2f1,stroke:#00796b,stroke-width:3px
+    classDef comm fill:#fce4ec,stroke:#e91e63,stroke-width:3px
+    
+    class Frontend frontend
+    class Backend backend
+    class Database database
+    class Auth,Profile user
+    class BookMgmt,Transaction book
+    class Chat,Notifications comm
+                </div>
+            </div>
+
+            <div id="user-journey" class="diagram-section">
+                <h2 class="section-title">👤 Complete User Journey</h2>
+                <div class="description">
+                    <h4>From Registration to Successful Book Exchange</h4>
+                    <p>This flowchart shows the complete user experience from initial registration through successful book exchanges.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    Start([👤 New PLV Student]) --> Register[📝 Register with PLV Email]
+    Register --> Verify{🔍 Choose Verification}
+    Verify -->|Email OTP| EmailOTP[📧 Email Verification]
+    Verify -->|Document| DocUpload[📄 Document Upload]
+    EmailOTP --> Dashboard[🎯 Access Dashboard]
+    DocUpload --> AdminReview[👨‍💼 Admin Review] --> Dashboard
+    
+    Dashboard --> Choice{📚 What to do?}
+    Choice -->|List Books| AddBook[➕ Add Book Details]
+    Choice -->|Find Books| Browse[🔍 Browse Available Books]
+    
+    AddBook --> BookForm[📋 Fill Book Information<br/>• Title, Author, ISBN<br/>• Condition, Photos<br/>• Credit Requirements]
+    BookForm --> BookListed[✅ Book Listed Successfully]
+    BookListed --> Dashboard
+    
+    Browse --> CreditCheck{💰 Sufficient Credits?}
+    CreditCheck -->|No| InsufficientCredits[⚠️ Need More Credits<br/>Earn through good behavior]
+    CreditCheck -->|Yes| RequestBook[📖 Submit Borrow Request]
+    InsufficientCredits --> Dashboard
+    
+    RequestBook --> LenderReview[👤 Lender Reviews Request]
+    LenderReview --> Decision{✅❌ Approve or Reject?}
+    Decision -->|Reject| Rejected[❌ Request Rejected<br/>Try other books]
+    Decision -->|Approve| Approved[✅ Request Approved]
+    Rejected --> Browse
+    
+    Approved --> ChatCreated[💬 Chat Room Created]
+    ChatCreated --> Coordinate[🤝 Coordinate Pickup<br/>• Meeting location<br/>• Time & date<br/>• Contact details]
+    Coordinate --> Pickup[📦 Physical Book Exchange]
+    Pickup --> Borrowed[📚 Book Borrowed Successfully<br/>Return countdown starts]
+    
+    Borrowed --> ReturnTime[⏰ Return Due Date Approaches]
+    ReturnTime --> Return[🔄 Return Book to Lender]
+    Return --> ProcessReturn[📝 Process Return<br/>• Assess condition<br/>• Check timeliness]
+    ProcessReturn --> Feedback[⭐ Both Parties Give Feedback]
+    Feedback --> CreditsUpdate[💰 Credits Updated<br/>Based on ratings & behavior]
+    CreditsUpdate --> Completed[✅ Transaction Completed]
+    Completed --> Dashboard
+    
+    classDef start fill:#e8f5e8,stroke:#4caf50,stroke-width:3px
+    classDef process fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    classDef success fill:#c8e6c9,stroke:#4caf50,stroke-width:2px
+    classDef warning fill:#ffcdd2,stroke:#f44336,stroke-width:2px
+    classDef end fill:#f3e5f5,stroke:#9c27b0,stroke-width:3px
+    
+    class Start,Dashboard start
+    class Register,BookForm,RequestBook,Coordinate,Return process
+    class Verify,Choice,CreditCheck,Decision decision
+    class Approved,BookListed,Pickup,Borrowed,Completed success
+    class InsufficientCredits,Rejected warning
+    class CreditsUpdate,Feedback end
+                </div>
+            </div>
+
+            <div id="complete-process" class="diagram-section">
+                <h2 class="section-title">📋 Complete Booqy Process Flow</h2>
+                <div class="description">
+                    <h4>End-to-End Process Following Standard Flowchart Conventions</h4>
+                    <p>This comprehensive flowchart shows the complete Booqy process from user registration through transaction completion, using proper flowchart symbols and off-page connectors.</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <strong>📐 Flowchart Symbol Legend:</strong><br>
+                        🟢 <strong>Oval:</strong> Start/End points<br>
+                        🔷 <strong>Diamond:</strong> Decision points<br>
+                        📄 <strong>Rectangle:</strong> Process steps<br>
+                        🔵 <strong>Circle:</strong> Off-page connectors<br>
+                        ⚡ <strong>Parallelogram:</strong> Input/Output operations
+                    </div>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    %% START - User Registration Process
+    START([🎯 START: New PLV Student]) --> INPUT1[/📧 Enter PLV Email Address/]
+    INPUT1 --> VALIDATE1{🔍 Valid PLV Email Format?}
+    VALIDATE1 -->|No| ERROR1[❌ Display Email Format Error]
+    ERROR1 --> INPUT1
+    VALIDATE1 -->|Yes| PROCESS1[📝 Create User Account<br/>Hash Password<br/>Initialize 100 Credits]
+    
+    PROCESS1 --> DECISION1{🔐 Choose Verification Method}
+    DECISION1 -->|Email OTP| PROCESS2A[📧 Send OTP to Email]
+    DECISION1 -->|Document Upload| PROCESS2B[📄 Upload Student ID Document]
+    
+    PROCESS2A --> INPUT2A[/🔢 Enter OTP Code/]
+    INPUT2A --> VALIDATE2A{✅ Valid OTP?}
+    VALIDATE2A -->|No| ERROR2A[❌ Invalid OTP Error]
+    ERROR2A --> INPUT2A
+    VALIDATE2A -->|Yes| CONNECTOR_A((A))
+    
+    PROCESS2B --> PROCESS3B[👨‍💼 Admin Review Document]
+    PROCESS3B --> DECISION2B{✅ Document Approved?}
+    DECISION2B -->|No| ERROR2B[❌ Document Rejected<br/>Request Re-upload]
+    ERROR2B --> PROCESS2B
+    DECISION2B -->|Yes| CONNECTOR_A
+    
+    %% MAIN DASHBOARD ACCESS
+    CONNECTOR_A --> PROCESS4[🎯 Grant Dashboard Access<br/>Set Verified Status]
+    PROCESS4 --> MAIN_MENU{📚 Main Dashboard Menu}
+    
+    %% BOOK LISTING PROCESS
+    MAIN_MENU -->|List Books| CONNECTOR_B((B))
+    CONNECTOR_B --> INPUT3[/📖 Enter Book Details<br/>Title, Author, ISBN, Condition/]
+    INPUT3 --> INPUT4[/📷 Upload Book Photos/]
+    INPUT4 --> PROCESS5[💡 Auto-Suggest Credit Requirements<br/>Based on Condition]
+    PROCESS5 --> INPUT5[/💰 Set Credit Requirements<br/>Range: 50-500 Credits/]
+    INPUT5 --> VALIDATE3{✅ Valid Book Data?}
+    VALIDATE3 -->|No| ERROR3[❌ Validation Error<br/>Missing Required Fields]
+    ERROR3 --> INPUT3
+    VALIDATE3 -->|Yes| PROCESS6[💾 Save Book to Database<br/>Set Status: Available]
+    PROCESS6 --> OUTPUT1[/✅ Book Listed Successfully<br/>Display Success Toast/]
+    OUTPUT1 --> CONNECTOR_C((C))
+    
+    %% BOOK BROWSING PROCESS  
+    MAIN_MENU -->|Browse Books| CONNECTOR_D((D))
+    CONNECTOR_D --> PROCESS7[🔍 Display Available Books<br/>Apply Search Filters]
+    PROCESS7 --> DECISION3{💰 User Has Sufficient Credits?}
+    DECISION3 -->|No| OUTPUT2[/⚠️ Display Insufficient Credits<br/>Show Lower Credit Books/]
+    OUTPUT2 --> PROCESS7
+    DECISION3 -->|Yes| PROCESS8[📖 Enable Borrow Button<br/>Show Book Details]
+    PROCESS8 --> INPUT6[/📝 Click Borrow Button/]
+    INPUT6 --> PROCESS9[📋 Open Borrow Request Modal<br/>Pre-fill Book Information]
+    
+    PROCESS9 --> INPUT7[/✍️ Fill Request Form<br/>Message, Contact, Address<br/>Pickup Method, Return Date/]
+    INPUT7 --> VALIDATE4{✅ Valid Request Data?}
+    VALIDATE4 -->|No| ERROR4[❌ Form Validation Error]
+    ERROR4 --> INPUT7
+    VALIDATE4 -->|Yes| PROCESS10[📤 Submit Borrow Request<br/>Create Transaction Record<br/>Status: Pending]
+    PROCESS10 --> OUTPUT3[/🔔 Notify Lender<br/>Send Request Notification/]
+    OUTPUT3 --> CONNECTOR_E((E))
+    
+    %% LENDER REVIEW PROCESS
+    CONNECTOR_E --> PROCESS11[👤 Lender Receives Notification<br/>Views Request Details]
+    PROCESS11 --> DECISION4{🤔 Approve or Reject Request?}
+    DECISION4 -->|Reject| PROCESS12A[❌ Reject Request<br/>Store Rejection Reason]
+    PROCESS12A --> OUTPUT4A[/📧 Notify Borrower<br/>Request Rejected/]
+    OUTPUT4A --> PROCESS13A[📚 Set Book Status: Available<br/>Allow New Requests]
+    PROCESS13A --> CONNECTOR_F((F))
+    
+    DECISION4 -->|Approve| PROCESS12B[✅ Approve Request<br/>Update Transaction Status]
+    PROCESS12B --> PROCESS14[💬 Create Chat Room<br/>Link to Transaction]
+    PROCESS14 --> OUTPUT4B[/🔔 Notify Both Parties<br/>Request Approved + Chat Created/]
+    OUTPUT4B --> CONNECTOR_G((G))
+    
+    %% COORDINATION & PICKUP PROCESS
+    CONNECTOR_G --> PROCESS15[💬 Users Coordinate via Chat<br/>Arrange Pickup Details]
+    PROCESS15 --> INPUT8[/📍 Confirm Meeting Location<br/>Date and Time/]
+    INPUT8 --> PROCESS16[🤝 Physical Book Handoff<br/>Borrower Receives Book]
+    PROCESS16 --> PROCESS17[✅ Lender Confirms Pickup<br/>Update Status: Borrowed]
+    PROCESS17 --> PROCESS18[⏰ Start Return Countdown<br/>Set Due Date Monitoring]
+    PROCESS18 --> OUTPUT5[/📱 Update Both User Dashboards<br/>Show Active Transaction/]
+    OUTPUT5 --> CONNECTOR_H((H))
+    
+    %% RETURN PROCESS
+    CONNECTOR_H --> PROCESS19[📅 Monitor Return Due Date<br/>Send Reminder Notifications]
+    PROCESS19 --> DECISION5{📚 Book Returned On Time?}
+    DECISION5 -->|No - Overdue| PROCESS20A[⚠️ Mark Transaction Overdue<br/>Apply Late Penalties]
+    PROCESS20A --> OUTPUT6A[/🔔 Send Overdue Notifications<br/>Escalate if Necessary/]
+    OUTPUT6A --> DECISION5
+    
+    DECISION5 -->|Yes - Returned| PROCESS20B[📖 Physical Book Return<br/>Assess Book Condition]
+    PROCESS20B --> PROCESS21[✅ Lender Confirms Return<br/>Update Status: Returned]
+    PROCESS21 --> CONNECTOR_I((I))
+    
+    %% FEEDBACK & COMPLETION PROCESS
+    CONNECTOR_I --> PROCESS22[⭐ Open Feedback Forms<br/>For Both Parties]
+    PROCESS22 --> INPUT9[/📝 Submit Ratings & Reviews<br/>Rate Experience 1-5 Stars/]
+    INPUT9 --> VALIDATE5{✅ Both Parties Submitted Feedback?}
+    VALIDATE5 -->|No| OUTPUT7[/⏳ Wait for Other Party<br/>Send Reminder Notifications/]
+    OUTPUT7 --> INPUT9
+    
+    VALIDATE5 -->|Yes| PROCESS23[💰 Calculate Credit Updates<br/>Based on Ratings & Behavior]
+    PROCESS23 --> PROCESS24[📊 Apply Credit Changes<br/>Update User Balances]
+    PROCESS24 --> PROCESS25[📝 Log Credit History<br/>Create Audit Trail]
+    PROCESS25 --> PROCESS26[✅ Mark Transaction Complete<br/>Archive Transaction]
+    PROCESS26 --> PROCESS27[📚 Set Book Status: Available<br/>Allow New Requests]
+    PROCESS27 --> OUTPUT8[/🔔 Send Completion Notifications<br/>Update User Statistics/]
+    OUTPUT8 --> CONNECTOR_J((J))
+    
+    %% RETURN TO MAIN MENU
+    CONNECTOR_C --> MAIN_MENU
+    CONNECTOR_F --> MAIN_MENU  
+    CONNECTOR_J --> MAIN_MENU
+    
+    %% END POINTS
+    MAIN_MENU -->|Logout| END1([🏁 END: User Logout])
+    MAIN_MENU -->|Continue Using| MAIN_MENU
+    
+    %% STYLING
+    classDef startEnd fill:#c8e6c9,stroke:#4caf50,stroke-width:4px,color:#000
+    classDef process fill:#e3f2fd,stroke:#2196f3,stroke-width:2px,color:#000
+    classDef decision fill:#fff3e0,stroke:#ff9800,stroke-width:3px,color:#000
+    classDef input fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px,color:#000
+    classDef error fill:#ffcdd2,stroke:#f44336,stroke-width:2px,color:#000
+    classDef connector fill:#e8f5e8,stroke:#4caf50,stroke-width:4px,color:#000
+    classDef output fill:#e0f2f1,stroke:#00796b,stroke-width:2px,color:#000
+    
+    class START,END1 startEnd
+    class PROCESS1,PROCESS2A,PROCESS2B,PROCESS3B,PROCESS4,PROCESS5,PROCESS6,PROCESS7,PROCESS8,PROCESS9,PROCESS10,PROCESS11,PROCESS12A,PROCESS12B,PROCESS13A,PROCESS14,PROCESS15,PROCESS16,PROCESS17,PROCESS18,PROCESS19,PROCESS20A,PROCESS20B,PROCESS21,PROCESS22,PROCESS23,PROCESS24,PROCESS25,PROCESS26,PROCESS27 process
+    class VALIDATE1,DECISION1,VALIDATE2A,DECISION2B,MAIN_MENU,VALIDATE3,DECISION3,VALIDATE4,DECISION4,DECISION5,VALIDATE5 decision
+    class INPUT1,INPUT2A,INPUT3,INPUT4,INPUT5,INPUT6,INPUT7,INPUT8,INPUT9 input
+    class ERROR1,ERROR2A,ERROR2B,ERROR3,ERROR4 error
+    class CONNECTOR_A,CONNECTOR_B,CONNECTOR_C,CONNECTOR_D,CONNECTOR_E,CONNECTOR_F,CONNECTOR_G,CONNECTOR_H,CONNECTOR_I,CONNECTOR_J connector
+    class OUTPUT1,OUTPUT2,OUTPUT3,OUTPUT4A,OUTPUT4B,OUTPUT5,OUTPUT6A,OUTPUT7,OUTPUT8 output
+                </div>
+                
+                <div style="background: #e8f5e8; border-left: 4px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 0 10px 10px 0;">
+                    <h4 style="color: #2e7d32; margin-bottom: 10px;">🎯 Process Flow Key Points</h4>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Off-Page Connectors (A-J):</strong> Used to connect different sections of the process flow</li>
+                        <li><strong>Decision Points:</strong> All major decision points clearly marked with diamond shapes</li>
+                        <li><strong>Error Handling:</strong> Validation errors loop back to input steps</li>
+                        <li><strong>Parallel Processes:</strong> Verification methods run in parallel paths</li>
+                        <li><strong>Complete Lifecycle:</strong> From registration to transaction completion</li>
+                        <li><strong>Return Loops:</strong> Users can perform multiple transactions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="transaction-flow" class="diagram-section">
+                <h2 class="section-title">🔄 Transaction State Flow</h2>
+                <div class="description">
+                    <h4>Complete Transaction Lifecycle</h4>
+                    <p>This state diagram shows all possible states a book transaction can go through, from initial request to completion.</p>
+                </div>
+                <div class="mermaid">
+stateDiagram-v2
+    [*] --> Pending : Borrow Request Submitted
+    
+    state "📋 Pending Request" as Pending
+    state "✅ Approved" as Approved  
+    state "❌ Rejected" as Rejected
+    state "📚 Borrowed" as Borrowed
+    state "🔄 Returned" as Returned
+    state "⭐ Completed" as Completed
+    
+    Pending --> Approved : Lender Approves Request
+    Pending --> Rejected : Lender Rejects Request
+    
+    Approved --> Borrowed : Physical Pickup Confirmed
+    Borrowed --> Returned : Book Returned to Lender
+    Returned --> Completed : Both Parties Submit Feedback
+    
+    Rejected --> [*] : Book Available Again
+    Completed --> [*] : Transaction Archived
+    
+    note right of Pending
+        • Credit check passed
+        • Max 3 active borrows
+        • Detailed request info
+    end note
+    
+    note right of Approved
+        • Chat room created
+        • Notifications sent
+        • Coordination begins
+    end note
+    
+    note right of Borrowed
+        • Return countdown active
+        • Book unavailable
+        • Monitoring enabled
+    end note
+    
+    note right of Returned
+        • Condition assessed
+        • Timeliness recorded
+        • Feedback phase begins
+    end note
+    
+    note right of Completed
+        • Credits updated
+        • Book available again
+        • Transaction archived
+    end note
+                </div>
+            </div>
+
+            <div id="credit-system" class="diagram-section">
+                <h2 class="section-title">💰 Credit System Logic</h2>
+                <div class="description">
+                    <h4>Automated Credit Calculation & Reputation Management</h4>
+                    <p>The credit system encourages responsible behavior by rewarding good users and penalizing poor behavior.</p>
+                </div>
+                <div class="mermaid">
+flowchart TD
+    Start([💰 Credit Event Triggered]) --> EventType{🎯 Event Type}
+    
+    EventType -->|Feedback Received| FeedbackCalc[⭐ Feedback Processing]
+    EventType -->|Book Returned| ReturnCalc[📚 Return Assessment]  
+    EventType -->|New Registration| InitCredits[🎉 Initial Credits: 100]
+    
+    FeedbackCalc --> RatingCheck{⭐ Rating Received}
+    RatingCheck -->|5 Stars| Excellent[🌟 +3 Credits<br/>Excellent Service]
+    RatingCheck -->|4 Stars| Good[👍 +1 Credit<br/>Good Service]
+    RatingCheck -->|≤2 Stars| Poor[👎 -2 Credits<br/>Poor Service]
+    
+    ReturnCalc --> TimeCheck{⏰ Return Timeliness}
+    TimeCheck -->|On Time| OnTime[✅ +2 Credits<br/>Responsible Borrower]
+    TimeCheck -->|Late| Late[⏰ -1 Credit/day<br/>Max -10 Credits]
+    
+    ReturnCalc --> ConditionCheck{📖 Book Condition}
+    ConditionCheck -->|Excellent| ExcellentCond[🌟 +1 Credit<br/>Well Maintained]
+    ConditionCheck -->|Damaged| Damaged[💔 -5 Credits<br/>Poor Care]
+    
+    Excellent --> UpdateCredits[💾 Update User Credits]
+    Good --> UpdateCredits
+    Poor --> UpdateCredits
+    OnTime --> UpdateCredits
+    Late --> UpdateCredits
+    ExcellentCond --> UpdateCredits
+    Damaged --> UpdateCredits
+    InitCredits --> UpdateCredits
+    
+    UpdateCredits --> LogHistory[📝 Log Credit History<br/>Audit Trail]
+    LogHistory --> SendNotification[🔔 Notify User<br/>Credit Change]
+    SendNotification --> End([✅ Credits Updated])
+    
+    classDef positive fill:#c8e6c9,stroke:#4caf50,stroke-width:3px
+    classDef negative fill:#ffcdd2,stroke:#f44336,stroke-width:3px
+    classDef neutral fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    classDef process fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    
+    class Excellent,Good,OnTime,ExcellentCond,InitCredits positive
+    class Poor,Late,Damaged negative
+    class UpdateCredits,LogHistory,SendNotification neutral
+    class FeedbackCalc,ReturnCalc,RatingCheck,TimeCheck,ConditionCheck process
+                </div>
+            </div>
+
+            <div id="real-time" class="diagram-section">
+                <h2 class="section-title">📱 Real-Time Update System</h2>
+                <div class="description">
+                    <h4>Live Monitoring & Notification Management</h4>
+                    <p>The system provides real-time updates to keep users informed of all transaction changes and system events.</p>
+                </div>
+                <div class="mermaid">
+flowchart LR
+    subgraph "🎨 Frontend Client"
+        UI[👤 User Interface<br/>Dashboard & Monitoring]
+        Timer[⏰ Auto-Refresh Timer<br/>30-second intervals]
+        Manual[🔘 Manual Refresh<br/>User-triggered]
+        NotifUI[🔔 Notification UI<br/>Badges & Toasts]
+    end
+    
+    subgraph "⚙️ Backend Services"
+        TransAPI[📊 /api/transactions<br/>Get user data]
+        NotifAPI[🔔 /api/notifications<br/>Manage alerts]
+        Events[⚡ Event Triggers<br/>Status changes]
+    end
+    
+    subgraph "🗄️ Database"
+        TransDB[(📋 transactions<br/>Status tracking)]
+        NotifDB[(🔔 notifications<br/>Alert storage)]
+    end
+    
+    Timer -->|Every 30s<br/>If visible| TransAPI
+    Manual -->|On click| TransAPI
+    TransAPI --> TransDB
+    TransDB --> TransAPI
+    TransAPI -->|JSON response| UI
+    
+    Events -->|Status change| NotifAPI
+    NotifAPI --> NotifDB
+    NotifAPI -->|Real-time| NotifUI
+    
+    UI -->|Update tabs| UI
+    NotifUI -->|Show badges| UI
+    UI -->|Display toasts| NotifUI
+    
+    classDef frontend fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef backend fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    classDef database fill:#e8f5e8,stroke:#388e3c,stroke-width:3px
+    
+    class UI,Timer,Manual,NotifUI frontend
+    class TransAPI,NotifAPI,Events backend
+    class TransDB,NotifDB database
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>🎯 Key Features</h4>
+                    <ul>
+                        <li>PLV email-only registration</li>
+                        <li>Credit-based access control</li>
+                        <li>Real-time chat integration</li>
+                        <li>Automated transaction tracking</li>
+                        <li>Comprehensive feedback system</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🚀 Technical Highlights</h4>
+                    <ul>
+                        <li>Modern web technologies</li>
+                        <li>30-second auto-refresh</li>
+                        <li>JWT authentication</li>
+                        <li>MySQL database</li>
+                        <li>Responsive design</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📊 Business Benefits</h4>
+                    <ul>
+                        <li>70% cost savings on textbooks</li>
+                        <li>Enhanced student collaboration</li>
+                        <li>Sustainable book usage</li>
+                        <li>Automated trust system</li>
+                        <li>Community building</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Mermaid with custom configuration
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35,
+                mirrorActors: true,
+                bottomMarginAdj: 1,
+                useMaxWidth: true
+            },
+            gitgraph: {
+                mainBranchName: 'main',
+                showCommitLabel: true,
+                showBranches: true,
+                rotateCommitLabel: true
+            },
+            themeVariables: {
+                primaryColor: '#667eea',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#5a6fd8',
+                lineColor: '#666',
+                sectionBkgColor: '#f9f9f9',
+                altSectionBkgColor: '#fff',
+                gridColor: '#e0e0e0',
+                secondaryColor: '#764ba2',
+                tertiaryColor: '#f3f4f6'
+            }
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('.nav-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add loading animation
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease-in-out';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

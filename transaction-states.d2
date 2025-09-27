@@ -1,0 +1,106 @@
+# Transaction State Diagram - D2 Format
+# Booqy Book Exchange Platform
+
+title: |md
+  # 🔄 Transaction Lifecycle
+  Book Borrowing & Lending States
+|
+
+# Define States
+start: "" {shape: circle; style.fill: "#4caf50"}
+pending: |md
+  **Pending**
+  Borrow Request Submitted
+  
+  • Credit check passed
+  • Max 3 active borrows
+|
+
+approved: |md
+  **Approved**
+  Lender Approves Request
+  
+  • Chat room created
+  • Notifications sent
+|
+
+rejected: |md
+  **Rejected**
+  Lender Rejects Request
+  
+  • Book available again
+  • Reason stored
+|
+
+borrowed: |md
+  **Borrowed**
+  Physical Pickup Complete
+  
+  • Return countdown starts
+  • Book unavailable
+|
+
+returned: |md
+  **Returned**
+  Physical Return Complete
+  
+  • Condition assessed
+  • Timeliness recorded
+|
+
+completed: |md
+  **Completed**
+  Both Parties Submit Feedback
+  
+  • Credits updated
+  • Book available again
+|
+
+end: "" {shape: circle; style.fill: "#f44336"}
+
+# State Transitions
+start -> pending: Borrow Request Submitted
+pending -> approved: Lender Approves
+pending -> rejected: Lender Rejects
+approved -> borrowed: Physical Pickup (Lender Confirms)
+borrowed -> returned: Physical Return (Lender Processes)
+returned -> completed: Both Parties Submit Feedback
+rejected -> end: End (Book Available Again)
+completed -> end: End (Archive Transaction)
+
+# Styling
+pending.style: {
+  fill: "#fff3e0"
+  stroke: "#ff9800"
+  stroke-width: 2
+}
+
+approved.style: {
+  fill: "#e8f5e8"
+  stroke: "#4caf50"
+  stroke-width: 2
+}
+
+rejected.style: {
+  fill: "#ffebee"
+  stroke: "#f44336"
+  stroke-width: 2
+}
+
+borrowed.style: {
+  fill: "#e3f2fd"
+  stroke: "#2196f3"
+  stroke-width: 2
+}
+
+returned.style: {
+  fill: "#f3e5f5"
+  stroke: "#9c27b0"
+  stroke-width: 2
+}
+
+completed.style: {
+  fill: "#e8f5e8"
+  stroke: "#4caf50"
+  stroke-width: 2
+}

@@ -84,6 +84,12 @@ class AuthManager {
         if (registerBtn) {
             registerBtn.addEventListener('click', () => this.openModal('register-modal'));
         }
+
+        // Password validation
+        this.setupPasswordValidation();
+
+        // Verification choice handlers
+        this.setupVerificationHandlers();
     }
 
     async handleLogin(e) {
@@ -123,6 +129,12 @@ class AuthManager {
             confirm_password: formData.get('confirm_password')
         };
 
+        // Validate password requirements
+        if (!this.validatePassword()) {
+            this.showToast('Please ensure your password meets all requirements', 'error');
+            return;
+        }
+
         // Validate passwords match
         if (userData.password !== userData.confirm_password) {
             this.showToast('Passwords do not match', 'error');
@@ -137,14 +149,23 @@ class AuthManager {
 
         try {
             this.showLoading(e.target);
-            await api.register(userData);
+            const response = await api.register(userData);
             
+            // Registration successful, show verification choice
             this.closeModal('register-modal');
-            this.openModal('otp-modal');
+            this.openModal('verification-choice-modal');
             this.pendingEmail = userData.email;
-            this.showToast('Registration successful! Please check your email for verification code.', 'success');
+            this.showToast('Registration successful! Please choose your verification method.', 'success');
         } catch (error) {
-            this.showToast(error.message, 'error');
+            console.error('Registration error:', error);
+            
+            // Show detailed validation errors if available
+            if (error.details && Array.isArray(error.details)) {
+                const errorMessages = error.details.map(detail => detail.msg).join('\n');
+                this.showToast(`Validation failed:\n${errorMessages}`, 'error');
+            } else {
+                this.showToast(error.message, 'error');
+            }
         } finally {
             this.hideLoading(e.target);
         }
@@ -329,6 +350,218 @@ class AuthManager {
     getCurrentUser() {
         return this.currentUser;
     }
+
+    // Setup password validation
+    setupPasswordValidation() {
+        const passwordInput = document.getElementById('register-password');
+        const confirmPasswordInput = document.getElementById('register-confirm-password');
+
+        if (passwordInput) {
+            passwordInput.addEventListener('input', this.validatePassword.bind(this));
+        }
+
+        if (confirmPasswordInput) {
+            confirmPasswordInput.addEventListener('input', this.validatePasswordMatch.bind(this));
+        }
+    }
+
+    // Validate password requirements
+    validatePassword() {
+        const password = document.getElementById('register-password').value;
+        
+        // Password requirements
+        const requirements = {
+            length: password.length >= 8,
+            uppercase: /[A-Z]/.test(password),
+            lowercase: /[a-z]/.test(password),
+            number: /\d/.test(password),
+            special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+        };
+
+        // Update UI for each requirement
+        Object.keys(requirements).forEach(req => {
+            const element = document.getElementById(`req-${req}`);
+            if (element) {
+                element.classList.remove('valid', 'invalid');
+                element.classList.add(requirements[req] ? 'valid' : 'invalid');
+            }
+        });
+
+        // Also validate password match if confirm password has value
+        this.validatePasswordMatch();
+
+        return Object.values(requirements).every(Boolean);
+    }
+
+    // Validate password match
+    validatePasswordMatch() {
+        const password = document.getElementById('register-password').value;
+        const confirmPassword = document.getElementById('register-confirm-password').value;
+        const matchIndicator = document.getElementById('password-match-indicator');
+
+        if (!matchIndicator) return;
+
+        if (confirmPassword === '') {
+            matchIndicator.textContent = '';
+            matchIndicator.classList.remove('match', 'no-match');
+            return;
+        }
+
+        if (password === confirmPassword) {
+            matchIndicator.textContent = '✓ Passwords match';
+            matchIndicator.classList.remove('no-match');
+            matchIndicator.classList.add('match');
+        } else {
+            matchIndicator.textContent = '✗ Passwords do not match';
+            matchIndicator.classList.remove('match');
+            matchIndicator.classList.add('no-match');
+        }
+    }
+
+    // Setup verification choice handlers
+    setupVerificationHandlers() {
+        // OTP choice
+        const chooseOtpBtn = document.getElementById('choose-otp');
+        if (chooseOtpBtn) {
+            chooseOtpBtn.addEventListener('click', this.handleChooseOTP.bind(this));
+        }
+
+        // Document choice
+        const chooseDocumentBtn = document.getElementById('choose-document');
+        if (chooseDocumentBtn) {
+            chooseDocumentBtn.addEventListener('click', this.handleChooseDocument.bind(this));
+        }
+
+        // Back to verification choice
+        const backToChoice = document.getElementById('back-to-verification-choice');
+        const backToChoice2 = document.getElementById('back-to-verification-choice-2');
+        
+        if (backToChoice) {
+            backToChoice.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.closeModal('otp-modal');
+                this.openModal('verification-choice-modal');
+            });
+        }
+
+        if (backToChoice2) {
+            backToChoice2.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.closeModal('document-modal');
+                this.openModal('verification-choice-modal');
+            });
+        }
+
+        // Document form
+        const documentForm = document.getElementById('document-form');
+        if (documentForm) {
+            documentForm.addEventListener('submit', this.handleDocumentVerification.bind(this));
+        }
+
+        // File preview
+        const documentFile = document.getElementById('document-file');
+        if (documentFile) {
+            documentFile.addEventListener('change', this.handleFilePreview.bind(this));
+        }
+    }
+
+    // Handle OTP choice
+    async handleChooseOTP() {
+        if (!this.pendingEmail) {
+            this.showToast('Session expired. Please register again.', 'error');
+            return;
+        }
+
+        try {
+            const response = await api.post('/auth/send-otp', { email: this.pendingEmail }, { auth: false });
+            
+            this.closeModal('verification-choice-modal');
+            this.openModal('otp-modal');
+            
+            if (response.otp) {
+                // Development mode - show OTP in toast
+                this.showToast(`Development mode: Your OTP is ${response.otp}`, 'info');
+            } else {
+                this.showToast('Verification code sent to your email!', 'success');
+            }
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        }
+    }
+
+    // Handle document choice
+    handleChooseDocument() {
+        this.closeModal('verification-choice-modal');
+        this.openModal('document-modal');
+    }
+
+    // Handle document verification
+    async handleDocumentVerification(e) {
+        e.preventDefault();
+        
+        if (!this.pendingEmail) {
+            this.showToast('Session expired. Please register again.', 'error');
+            return;
+        }
+
+        const formData = new FormData(e.target);
+        const documentType = formData.get('documentType');
+        const documentFile = formData.get('document');
+
+        if (!documentFile || documentFile.size === 0) {
+            this.showToast('Please select a document to upload', 'error');
+            return;
+        }
+
+        try {
+            this.showLoading(e.target);
+            
+            // Static demo - just send document type
+            const response = await api.post('/auth/verify-document', {
+                email: this.pendingEmail,
+                documentType: documentType
+            }, { auth: false });
+
+            if (response.token) {
+                api.setToken(response.token);
+                this.setUser(response.user);
+                this.closeModal('document-modal');
+                this.updateUI();
+                this.showToast(response.message, 'success');
+                this.pendingEmail = null;
+            }
+        } catch (error) {
+            this.showToast(error.message, 'error');
+        } finally {
+            this.hideLoading(e.target);
+        }
+    }
+
+    // Handle file preview
+    handleFilePreview(e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('document-preview');
+        
+        if (!file || !preview) return;
+
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.innerHTML = `
+                    <img src="${e.target.result}" alt="Document preview">
+                    <div class="file-info">${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</div>
+                `;
+                preview.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.innerHTML = `
+                <i class="fas fa-file-pdf" style="font-size: 3rem; color: var(--error); margin-bottom: 1rem;"></i>
+                <div class="file-info">${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</div>
+            `;
+            preview.classList.add('active');
+        }
+    }
 }
 
 // Initialize auth manager
@@ -336,3 +569,11 @@ const authManager = new AuthManager();
 
 // Global access
 window.authManager = authManager;
+
+// Global authentication check function
+function isAuthenticated() {
+    return authManager.isAuthenticated;
+}
+
+// Make it globally available
+window.isAuthenticated = isAuthenticated;

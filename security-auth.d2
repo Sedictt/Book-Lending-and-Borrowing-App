@@ -1,0 +1,108 @@
+# Security & Authentication Flow - D2 Format
+# Booqy Book Exchange Platform
+
+title: |md
+  # 🔐 Security & Authentication Flow
+  JWT Token Management & Route Protection
+|
+
+# Actors
+user: |md
+  **👤 User**
+  End User
+|
+
+frontend: |md
+  **🎨 Frontend**
+  React/HTML/CSS/JS
+|
+
+auth_api: |md
+  **🔐 Auth API**
+  /auth routes
+|
+
+database: |md
+  **🗄️ Database**
+  MySQL
+|
+
+middleware: |md
+  **🛡️ Middleware**
+  authenticateToken
+|
+
+# Registration Process
+registration_section: {
+  label: "Registration Process"
+  
+  fill_form: Fill Registration Form
+  post_register: POST /auth/register
+  check_email: Check Email Uniqueness
+  create_user: Create User (Hash Password)
+  generate_jwt: Generate JWT Token
+  return_token: Return Token + User Data
+  store_token: Store Token (localStorage)
+  
+  style.fill: "#e8f5e8"
+  style.stroke: "#4caf50"
+}
+
+# Protected Request Process
+protected_section: {
+  label: "Protected Request Process"
+  
+  navigate: Navigate to Protected Page
+  api_request: API Request + Authorization Header
+  auth_middleware: authenticateToken Middleware
+  verify_signature: Verify JWT Signature
+  check_expiration: Check Expiration
+  
+  # Valid Token Path
+  continue_route: Continue to Route Handler
+  execute_query: Execute Query
+  return_data: Return Data
+  display_content: Display Content
+  
+  # Invalid Token Path
+  unauthorized: 401 Unauthorized
+  clear_token: Clear Stored Token
+  redirect_login: Redirect to Login
+  
+  style.fill: "#e3f2fd"
+  style.stroke: "#2196f3"
+}
+
+# Registration Flow
+user -> frontend: registration_section.fill_form
+frontend -> auth_api: registration_section.post_register
+auth_api -> database: registration_section.check_email
+auth_api -> database: registration_section.create_user
+auth_api -> auth_api: registration_section.generate_jwt
+auth_api -> frontend: registration_section.return_token
+frontend -> frontend: registration_section.store_token
+
+# Protected Request Flow
+user -> frontend: protected_section.navigate
+frontend -> auth_api: protected_section.api_request
+auth_api -> middleware: protected_section.auth_middleware
+middleware -> middleware: protected_section.verify_signature
+middleware -> middleware: protected_section.check_expiration
+
+# Valid Token Branch
+middleware -> auth_api: protected_section.continue_route {label: "Token Valid"}
+auth_api -> database: protected_section.execute_query
+auth_api -> frontend: protected_section.return_data
+frontend -> user: protected_section.display_content
+
+# Invalid Token Branch
+middleware -> frontend: protected_section.unauthorized {label: "Token Invalid/Expired"}
+frontend -> frontend: protected_section.clear_token
+frontend -> user: protected_section.redirect_login
+
+# Styling
+user.style: {fill: "#fff3e0"; stroke: "#ff9800"}
+frontend.style: {fill: "#e3f2fd"; stroke: "#2196f3"}
+auth_api.style: {fill: "#f3e5f5"; stroke: "#9c27b0"}
+database.style: {fill: "#e8f5e8"; stroke: "#4caf50"}
+middleware.style: {fill: "#fff8e1"; stroke: "#ffc107"}
