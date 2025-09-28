@@ -42,19 +42,31 @@ router.get('/profile', authenticateToken, async (req, res) => {
 // PUT /api/users/profile - update profile
 router.put('/profile', authenticateToken, async (req, res) => {
   try {
-    const allowed = ['first_name', 'last_name', 'program', 'year_level', 'profile_image'];
+    // Map frontend field names to database field names
+    const fieldMapping = {
+      'firstname': 'first_name',
+      'lastname': 'last_name',
+      'email': 'email',
+      'student_id': 'student_id',
+      'program': 'program',
+      'year_level': 'year_level',
+      'bio': 'bio',
+      'profile_image': 'profile_image'
+    };
+
     const fields = [];
     const values = [];
 
-    for (const key of allowed) {
-      if (req.body[key] !== undefined) {
-        fields.push(`${key} = ?`);
-        values.push(req.body[key]);
+    // Process each field from the request
+    for (const [frontendKey, dbKey] of Object.entries(fieldMapping)) {
+      if (req.body[frontendKey] !== undefined) {
+        fields.push(`${dbKey} = ?`);
+        values.push(req.body[frontendKey]);
       }
     }
 
     if (fields.length === 0) {
-      return res.status(400).json({ error: 'No fields to update' });
+      return res.status(400).json({ success: false, message: 'No fields to update' });
     }
 
     values.push(req.user.id);
@@ -63,14 +75,15 @@ router.put('/profile', authenticateToken, async (req, res) => {
     await conn.execute(`UPDATE users SET ${fields.join(', ')}, updated_at = NOW() WHERE id = ?`, values);
 
     const [rows] = await conn.execute(
-      'SELECT id, first_name, last_name, email, student_id, program, year_level, credits, profile_image, status, created_at FROM users WHERE id = ? LIMIT 1',
+      'SELECT id, first_name, last_name, email, student_id, program, year_level, credits, profile_image, status, created_at, bio FROM users WHERE id = ? LIMIT 1',
       [req.user.id]
     );
     conn.release();
 
     const u = rows[0];
     return res.json({
-      message: 'Profile updated',
+      success: true,
+      message: 'Profile updated successfully',
       user: sanitizeUser({
         id: u.id,
         firstname: u.first_name,
@@ -82,12 +95,13 @@ router.put('/profile', authenticateToken, async (req, res) => {
         credits: u.credits,
         profile_image: u.profile_image,
         status: u.status,
-        created_at: u.created_at
+        created_at: u.created_at,
+        bio: u.bio
       })
     });
   } catch (err) {
     console.error('PUT /users/profile error:', err);
-    res.status(500).json({ error: 'Failed to update profile' });
+    res.status(500).json({ success: false, message: 'Failed to update profile' });
   }
 });
 

@@ -103,6 +103,12 @@ class VerificationManager {
         // Store selected files internally
         this.selectedFiles = { front: null, back: null };
 
+        // Debug mode toggle
+        const debugMode = document.getElementById('debugMode');
+        if (debugMode) {
+            debugMode.addEventListener('change', (e) => this.toggleDebugMode(e.target.checked));
+        }
+
         // Retry verification button
         const retryBtn = document.getElementById('retryVerificationBtn');
         if (retryBtn) {
@@ -312,8 +318,26 @@ class VerificationManager {
     handleUploadSuccess(result) {
         const { autoApproved, combinedConfidence, message } = result;
 
-        // Show success message
-        showToast(message, 'success');
+        // Show debug information if enabled
+        if (this.debugMode) {
+            this.displayDebugInfo(result);
+        }
+
+        // Show appropriate message based on result
+        if (autoApproved) {
+            showToast(message, 'success');
+        } else {
+            // Show failure reasons if available
+            if (result.failureReasons && result.failureReasons.length > 0) {
+                showToast(message, 'error');
+                // Show detailed failure reasons
+                setTimeout(() => {
+                    this.showFailureReasons(result.failureReasons);
+                }, 1000);
+            } else {
+                showToast(message, 'warning');
+            }
+        }
 
         // Update UI based on result
         if (autoApproved) {
@@ -329,6 +353,103 @@ class VerificationManager {
         setTimeout(() => {
             this.loadVerificationStatus();
         }, 1000);
+    }
+
+    /**
+     * Toggle debug mode
+     */
+    toggleDebugMode(enabled) {
+        this.debugMode = enabled;
+        const debugOutput = document.getElementById('debugOutput');
+        if (debugOutput) {
+            debugOutput.style.display = enabled ? 'block' : 'none';
+        }
+        
+        if (enabled) {
+            this.debugLog('🔬 Debug mode enabled - OCR processing details will be shown');
+        }
+    }
+
+    /**
+     * Log debug information
+     */
+    debugLog(message) {
+        if (!this.debugMode) return;
+        
+        const debugLog = document.getElementById('debugLog');
+        if (debugLog) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.textContent += `[${timestamp}] ${message}\n`;
+            debugLog.scrollTop = debugLog.scrollHeight;
+        }
+    }
+
+    /**
+     * Display debug information from OCR result
+     */
+    displayDebugInfo(result) {
+        this.debugLog('🎨 === OCR PROCESSING RESULTS ===');
+        
+        // Show preprocessing results if available
+        if (result.preprocessingResults) {
+            this.debugLog('🎨 Image Preprocessing Methods Tried:');
+            result.preprocessingResults.forEach(prep => {
+                this.debugLog(`  ${prep.method}: ${prep.confidence}% confidence, ${prep.textLength} chars`);
+            });
+            this.debugLog(`🏆 Best method selected: ${result.method} (${result.description})`);
+        }
+
+        // Show extracted text
+        const extractedText = result.extractedText || result.results?.front?.extractedText || '';
+        this.debugLog(`📝 Extracted Text (${extractedText.length} characters):`);
+        this.debugLog(extractedText.substring(0, 300) + (extractedText.length > 300 ? '...' : ''));
+
+        // Show extracted info
+        const info = result.results?.front?.extractedInfo || result.extractedInfo || {};
+        this.debugLog('🔍 Extracted Information:');
+        this.debugLog(`  Student ID: ${info.studentId || 'Not found'}`);
+        this.debugLog(`  Name: ${info.name || 'Not found'}`);
+        if (info.nameSource) {
+            this.debugLog(`  Name Source: ${info.nameSource === 'plv_email' ? '📧 PLV Email' : '👤 User Input'}`);
+        }
+        this.debugLog(`  University: ${info.university || 'Not found'}`);
+
+        // Show matching results
+        const matches = info.matches || {};
+        this.debugLog('✅ Matching Results:');
+        this.debugLog(`  Student ID Match: ${matches.studentId ? '✅ YES' : '❌ NO'}`);
+        this.debugLog(`  Name Match: ${matches.name ? '✅ YES' : '❌ NO'}`);
+        if (info.nameSource === 'plv_email' && matches.name) {
+            this.debugLog(`  📧 Name verified using PLV email format!`);
+        }
+        this.debugLog(`  University Match: ${matches.university ? '✅ YES' : '❌ NO'}`);
+
+        // Show confidence and metrics
+        const confidence = result.combinedConfidence || result.results?.front?.confidence || result.confidence || 0;
+        this.debugLog(`📊 Overall Confidence: ${confidence}%`);
+        
+        if (result.ocrConfidence) {
+            this.debugLog(`🔍 Raw OCR Confidence: ${result.ocrConfidence}%`);
+        }
+        if (result.wordCount) {
+            this.debugLog(`📊 Words Detected: ${result.wordCount}`);
+        }
+        if (result.processingTime) {
+            this.debugLog(`⏱️ Total Processing Time: ${result.processingTime}ms`);
+        }
+
+        // Show verification decision
+        const autoApproved = result.autoApproved;
+        this.debugLog(`🎯 Verification Decision: ${autoApproved ? '✅ AUTO-APPROVED' : '⏳ REQUIRES REVIEW'}`);
+        
+        if (autoApproved) {
+            this.debugLog('🎉 Account will be automatically verified!');
+        } else {
+            this.debugLog('👀 Document requires manual admin review');
+            this.debugLog('💡 Tip: Both name AND student ID must match for auto-approval');
+        }
+        
+        this.debugLog('🎨 === END OCR RESULTS ===\n');
     }
 
     /**
@@ -379,6 +500,177 @@ class VerificationManager {
         const container = document.getElementById('verificationContainer');
         if (container) {
             container.innerHTML = pendingHTML;
+        }
+    }
+
+    /**
+     * Show detailed failure reasons to the user
+     */
+    showFailureReasons(failureReasons) {
+        const reasonsHTML = failureReasons.map(reason => `
+            <div class="failure-reason">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>${reason}</span>
+            </div>
+        `).join('');
+
+        const modalHTML = `
+            <div class="failure-modal-overlay" onclick="this.remove()">
+                <div class="failure-modal" onclick="event.stopPropagation()">
+                    <div class="failure-header">
+                        <h3><i class="fas fa-times-circle"></i> Verification Failed</h3>
+                        <button class="close-btn" onclick="this.closest('.failure-modal-overlay').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="failure-content">
+                        <p>Your document verification failed for the following reasons:</p>
+                        <div class="failure-reasons">
+                            ${reasonsHTML}
+                        </div>
+                        <div class="failure-suggestions">
+                            <h4><i class="fas fa-lightbulb"></i> Suggestions to Fix:</h4>
+                            <ul>
+                                <li>📸 Take a clearer, well-lit photo of your document</li>
+                                <li>📄 Ensure all text is clearly visible and not blurry</li>
+                                <li>✅ Verify your name and student ID match your registration</li>
+                                <li>🏫 Make sure it's a valid PLV document (Student ID or COR)</li>
+                                <li>📐 Keep the document flat and avoid shadows</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="failure-actions">
+                        <button class="btn btn-primary" onclick="this.closest('.failure-modal-overlay').remove()">
+                            <i class="fas fa-camera"></i> Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Add modal to page
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Add styles if not already present
+        if (!document.getElementById('failure-modal-styles')) {
+            const styles = `
+                <style id="failure-modal-styles">
+                .failure-modal-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.7);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 10000;
+                    animation: fadeIn 0.3s ease;
+                }
+                .failure-modal {
+                    background: white;
+                    border-radius: 12px;
+                    max-width: 500px;
+                    width: 90%;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                    animation: slideInUp 0.3s ease;
+                }
+                .failure-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 20px;
+                    border-bottom: 1px solid #eee;
+                    background: #f8f9fa;
+                    border-radius: 12px 12px 0 0;
+                }
+                .failure-header h3 {
+                    margin: 0;
+                    color: #dc3545;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                .close-btn {
+                    background: none;
+                    border: none;
+                    font-size: 1.2rem;
+                    color: #666;
+                    cursor: pointer;
+                    padding: 5px;
+                    border-radius: 4px;
+                }
+                .close-btn:hover {
+                    background: #f0f0f0;
+                    color: #333;
+                }
+                .failure-content {
+                    padding: 20px;
+                }
+                .failure-content p {
+                    margin-bottom: 15px;
+                    color: #666;
+                }
+                .failure-reasons {
+                    margin: 15px 0;
+                }
+                .failure-reason {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px;
+                    background: #fff5f5;
+                    border: 1px solid #fed7d7;
+                    border-radius: 6px;
+                    margin-bottom: 8px;
+                    color: #c53030;
+                }
+                .failure-reason i {
+                    color: #e53e3e;
+                }
+                .failure-suggestions {
+                    margin-top: 20px;
+                    padding: 15px;
+                    background: #f0f8ff;
+                    border-radius: 6px;
+                    border: 1px solid #bee3f8;
+                }
+                .failure-suggestions h4 {
+                    margin: 0 0 10px 0;
+                    color: #2b6cb0;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+                .failure-suggestions ul {
+                    margin: 0;
+                    padding-left: 20px;
+                }
+                .failure-suggestions li {
+                    margin-bottom: 5px;
+                    color: #2d3748;
+                }
+                .failure-actions {
+                    padding: 20px;
+                    border-top: 1px solid #eee;
+                    text-align: center;
+                }
+                @keyframes slideInUp {
+                    from {
+                        transform: translateY(30px);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateY(0);
+                        opacity: 1;
+                    }
+                }
+                </style>
+            `;
+            document.head.insertAdjacentHTML('beforeend', styles);
         }
     }
 

@@ -116,29 +116,187 @@ class OCRService {
             }
         }
 
-        // Look for name matches
-        if (userInfo.full_name) {
-            const nameParts = userInfo.full_name.toUpperCase().split(' ');
-            let nameMatches = 0;
+        // Look for name matches using PLV email format (more reliable)
+        let nameToMatch = null;
+        let nameSource = 'user_input';
+        
+        // First, try to extract name from PLV email
+        if (userInfo.email && userInfo.email.includes('@plv.edu.ph')) {
+            const emailLocalPart = userInfo.email.split('@')[0];
             
-            console.log('🔬 [OCR DEBUG] Name parts to match:', nameParts);
+            // Check if email has dots (standard format like juan.dela.cruz)
+            if (emailLocalPart.includes('.')) {
+                // Convert email format (juan.dela.cruz) to proper name format
+                const emailNameParts = emailLocalPart.split('.').map(part => 
+                    part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
+                );
+                nameToMatch = emailNameParts.join(' ');
+            } else {
+                // Handle emails without dots (like josephvenedicttillo)
+                nameToMatch = emailLocalPart.charAt(0).toUpperCase() + emailLocalPart.slice(1).toLowerCase();
+            }
             
-            for (const part of nameParts) {
-                if (part.length > 2 && cleanText.includes(part)) {
-                    nameMatches++;
-                    console.log('🔬 [OCR DEBUG] Found name part:', part);
+            nameSource = 'plv_email';
+            console.log('🔬 [OCR DEBUG] Email local part:', emailLocalPart);
+            console.log('🔬 [OCR DEBUG] Extracted name from PLV email:', nameToMatch);
+        }
+        
+        // Fallback to user-provided full name if no PLV email
+        if (!nameToMatch && userInfo.full_name) {
+            nameToMatch = userInfo.full_name;
+            nameSource = 'user_input';
+            console.log('🔬 [OCR DEBUG] Using user-provided name:', nameToMatch);
+        }
+        
+        if (nameToMatch) {
+            // Normalize both the name and OCR text for better matching
+            const normalizedName = nameToMatch.toUpperCase().trim();
+            let nameParts = normalizedName.split(' ').filter(part => part.length > 1);
+            
+            // Special handling for concatenated email names (like josephvenedicttillo)
+            if (nameParts.length === 1 && nameParts[0].length > 10 && nameSource === 'plv_email') {
+                console.log('🔬 [OCR DEBUG] Detected concatenated email name, trying smart matching');
+                
+                // Extract the concatenated name from email
+                const emailName = nameParts[0]; // e.g., "JOSEPHVENEDICTTILLO"
+                
+                // Try to find individual name components in OCR text that match parts of the email
+                const ocrWords = cleanText.split(/\s+/).filter(word => word.length > 2);
+                const matchedParts = [];
+                
+                console.log('🔬 [OCR DEBUG] Email name to match:', emailName);
+                console.log('🔬 [OCR DEBUG] OCR words found:', ocrWords.slice(0, 20)); // Show first 20 words
+                
+                for (const word of ocrWords) {
+                    const cleanWord = word.replace(/[^A-Z]/g, '');
+                    
+                    // Skip common non-name words
+                    if (['PAMANTASAN', 'LUNGSOD', 'VALENZUELA', 'INFORMATION', 'TECHNOLOGY', 'BLOOD', 'TYPE', 'CITY', 'CONTACT', 'NUMBER', 'ADDRESS', 'PROPERTY'].includes(cleanWord)) {
+                        continue;
+                    }
+                    
+                    if (cleanWord.length >= 3) {
+                        let wordMatched = false;
+                        
+                        // Strategy 1: OCR word is contained in email name (e.g., TILLO in JOSEPHVENEDICTTILLO)
+                        if (emailName.includes(cleanWord)) {
+                            matchedParts.push(cleanWord);
+                            console.log('🔬 [OCR DEBUG] ✅ Found name component:', cleanWord, 'contained in email name');
+                            wordMatched = true;
+                        }
+                        
+                        // Strategy 2: Check if email name contains a substring that matches this OCR word
+                        if (!wordMatched) {
+                            // For names like JOSELITO vs JOSEPH in JOSEPHVENEDICTTILLO
+                            for (let i = 0; i <= emailName.length - cleanWord.length; i++) {
+                                const emailSubstring = emailName.substring(i, i + cleanWord.length);
+                                if (emailSubstring === cleanWord) {
+                                    matchedParts.push(cleanWord);
+                                    console.log('🔬 [OCR DEBUG] ✅ Found name component:', cleanWord, 'matches substring in email');
+                                    wordMatched = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        // Strategy 3: Fuzzy matching for similar names (e.g., JOSELITO vs JOSEPH)
+                        if (!wordMatched && cleanWord.length >= 4) {
+                            // Check if the beginning of the email name is similar to this word
+                            const emailStart = emailName.substring(0, Math.min(cleanWord.length + 2, emailName.length));
+                            if (emailStart.startsWith(cleanWord.substring(0, Math.min(4, cleanWord.length)))) {
+                                matchedParts.push(cleanWord);
+                                console.log('🔬 [OCR DEBUG] ✅ Found name component:', cleanWord, 'similar to email start:', emailStart);
+                                wordMatched = true;
+                            }
+                        }
+                    }
+                }
+                
+                // If we found at least 2 name components, consider it a match
+                if (matchedParts.length >= 2) {
+                    console.log('🔬 [OCR DEBUG] 🎯 Smart match successful! Found', matchedParts.length, 'name components');
+                    nameParts = matchedParts; // Use the found components for matching
+                } else {
+                    console.log('🔬 [OCR DEBUG] ⚠️ Smart match failed, found only', matchedParts.length, 'components');
                 }
             }
             
-            const requiredMatches = Math.ceil(nameParts.length / 2);
-            info.matches.name = nameMatches >= requiredMatches;
-            if (info.matches.name) {
-                info.name = userInfo.full_name;
+            let nameMatches = 0;
+            const foundParts = [];
+            const missingParts = [];
+            
+            console.log('🔬 [OCR DEBUG] Original name to match:', nameToMatch);
+            console.log('🔬 [OCR DEBUG] Normalized name:', normalizedName);
+            console.log('🔬 [OCR DEBUG] Name parts to match (100% required):', nameParts);
+            console.log('🔬 [OCR DEBUG] Name source:', nameSource);
+            console.log('🔬 [OCR DEBUG] Clean OCR text (first 200 chars):', cleanText.substring(0, 200));
+            
+            for (const part of nameParts) {
+                // Try multiple matching strategies
+                let partFound = false;
+                
+                // Strategy 1: Exact match
+                if (cleanText.includes(part)) {
+                    partFound = true;
+                    console.log('🔬 [OCR DEBUG] ✅ Found name part (exact):', part);
+                }
+                
+                // Strategy 2: Try with common OCR substitutions
+                if (!partFound) {
+                    const ocrVariations = [
+                        part.replace(/O/g, '0').replace(/0/g, 'O'), // O/0 confusion
+                        part.replace(/I/g, '1').replace(/1/g, 'I'), // I/1 confusion
+                        part.replace(/S/g, '5').replace(/5/g, 'S'), // S/5 confusion
+                        part.replace(/B/g, '8').replace(/8/g, 'B'), // B/8 confusion
+                        part.replace(/G/g, '6').replace(/6/g, 'G')  // G/6 confusion
+                    ];
+                    
+                    for (const variation of ocrVariations) {
+                        if (cleanText.includes(variation)) {
+                            partFound = true;
+                            console.log('🔬 [OCR DEBUG] ✅ Found name part (OCR variation):', part, '→', variation);
+                            break;
+                        }
+                    }
+                }
+                
+                // Strategy 3: Fuzzy matching for partial matches (at least 80% of characters)
+                if (!partFound && part.length >= 4) {
+                    const minMatchLength = Math.ceil(part.length * 0.8);
+                    for (let i = 0; i <= part.length - minMatchLength; i++) {
+                        const substring = part.substring(i, i + minMatchLength);
+                        if (cleanText.includes(substring)) {
+                            partFound = true;
+                            console.log('🔬 [OCR DEBUG] ✅ Found name part (fuzzy):', part, '→', substring);
+                            break;
+                        }
+                    }
+                }
+                
+                if (partFound) {
+                    nameMatches++;
+                    foundParts.push(part);
+                } else {
+                    missingParts.push(part);
+                    console.log('🔬 [OCR DEBUG] ❌ Missing name part:', part);
+                }
             }
             
+            // Require ALL name parts to be found (100% accuracy)
+            const requiredMatches = nameParts.length;
+            info.matches.name = nameMatches === requiredMatches && requiredMatches > 0;
+            if (info.matches.name) {
+                info.name = nameToMatch;
+                info.nameSource = nameSource;
+            }
+            
+            console.log('🔬 [OCR DEBUG] === NAME MATCHING SUMMARY ===');
             console.log('🔬 [OCR DEBUG] Name matches found:', nameMatches, '/', nameParts.length);
-            console.log('🔬 [OCR DEBUG] Required matches:', requiredMatches);
-            console.log('🔬 [OCR DEBUG] Name Match:', info.matches.name);
+            console.log('🔬 [OCR DEBUG] ✅ Found parts:', foundParts);
+            console.log('🔬 [OCR DEBUG] ❌ Missing parts:', missingParts);
+            console.log('🔬 [OCR DEBUG] Required matches (100%):', requiredMatches);
+            console.log('🔬 [OCR DEBUG] Final Name Match Result:', info.matches.name ? '✅ SUCCESS' : '❌ FAILED');
+            console.log('🔬 [OCR DEBUG] Name source used:', nameSource);
         }
 
         // Look for university indicators

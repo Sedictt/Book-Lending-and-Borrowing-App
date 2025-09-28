@@ -53,6 +53,7 @@ app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/chats', require('./routes/chats'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/verification', require('./routes/verification'));
+app.use('/api/verification', require('./routes/emailVerification'));
 app.use('/api/stats', require('./routes/stats'));
 
 // Serve main application

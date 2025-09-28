@@ -58,13 +58,21 @@ class RequestManager {
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.remove('active');
         });
-        document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+        
+        const tabBtn = document.querySelector(`[data-tab="${tab}"]`);
+        if (tabBtn) {
+            tabBtn.classList.add('active');
+        }
 
         // Update tab content
         document.querySelectorAll('.tab-content').forEach(content => {
             content.classList.remove('active');
         });
-        document.getElementById(`${tab}-tab`).classList.add('active');
+        
+        const tabContent = document.getElementById(`${tab}-tab`);
+        if (tabContent) {
+            tabContent.classList.add('active');
+        }
 
         this.currentTab = tab;
         this.loadRequests();
@@ -72,6 +80,12 @@ class RequestManager {
 
     async loadRequests() {
         try {
+            // Check if user is authenticated
+            if (!authManager.currentUser) {
+                console.log('User not authenticated, skipping requests load');
+                return;
+            }
+
             if (this.currentTab === 'incoming' || this.currentTab === 'outgoing') {
                 const response = await api.get('/transactions');
                 const transactions = response.filter(t => {
@@ -594,8 +608,10 @@ class RequestManager {
     }
 
     showToast(message, type = 'info') {
-        if (authManager && authManager.showToast) {
-            authManager.showToast(message, type);
+        if (typeof window.showToast === 'function') {
+            window.showToast(message, type);
+        } else {
+            console.log(`Toast: ${message} (${type})`);
         }
     }
 }

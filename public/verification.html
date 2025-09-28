@@ -107,23 +107,27 @@
                                     </div>
                                 </div>
                                 <input type="file" id="backIdFile" name="backId" accept=".jpg,.jpeg,.png,.pdf">
-                            </label>
                             <div id="backIdError" class="file-error" style="display: none;"></div>
                             <div id="backIdPreview" class="file-preview-container"></div>
                         </div>
                     </div>
 
                     <!-- Upload Progress -->
-                    <div id="uploadProgress" class="upload-progress" style="display: none;">
-                        <div class="progress-header">
-                            <i class="fas fa-cog fa-spin"></i>
-                            <span id="uploadProgressText">Processing documents...</span>
-                        </div>
+                    <div class="upload-progress" id="uploadProgress" style="display: none;">
                         <div class="progress-bar-container">
                             <div class="progress-bar">
                                 <div id="uploadProgressBar" class="progress-fill"></div>
                             </div>
+                            <div class="progress-text" id="uploadProgressText">Uploading...</div>
                         </div>
+                    </div>
+
+                    <!-- Debug Toggle -->
+                    <div class="debug-toggle" style="margin: 15px 0; text-align: center;">
+                        <label style="display: inline-flex; align-items: center; cursor: pointer; color: #666; font-size: 0.9rem;">
+                            <input type="checkbox" id="debugMode" style="margin-right: 8px;">
+                            <span>🔬 Show OCR Debug Info</span>
+                        </label>
                     </div>
 
                     <!-- Submit Button -->
@@ -132,6 +136,12 @@
                             <i class="fas fa-upload"></i>
                             Upload Documents for Verification
                         </button>
+                    </div>
+
+                    <!-- Debug Output -->
+                    <div class="debug-output" id="debugOutput" style="display: none; margin-top: 20px; padding: 15px; background: #1a1a1a; border-radius: 8px; border: 1px solid #333;">
+                        <h4 style="color: #667eea; margin-bottom: 10px; font-size: 1.1rem;">🔍 OCR Processing Details</h4>
+                        <div class="debug-log" id="debugLog" style="font-family: 'Consolas', monospace; font-size: 0.85rem; color: #90EE90; max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-wrap: break-word; background: #0d1117; padding: 10px; border-radius: 4px;"></div>
                     </div>
                 </form>
 

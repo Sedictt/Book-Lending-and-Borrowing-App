@@ -351,7 +351,14 @@ class AuthManager {
         return this.currentUser;
     }
 
-    // Setup password validation
+    isLoggedIn() {
+        return this.isAuthenticated && this.currentUser !== null;
+    }
+
+    getToken() {
+        return localStorage.getItem('token');
+    }
+
     setupPasswordValidation() {
         const passwordInput = document.getElementById('register-password');
         const confirmPasswordInput = document.getElementById('register-confirm-password');

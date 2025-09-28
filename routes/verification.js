@@ -111,10 +111,15 @@ router.post('/upload-documents-test',
             const backStrict = !!(backResult?.extractedInfo?.matches?.name && backResult?.extractedInfo?.matches?.studentId);
             const strictMatch = frontStrict || backStrict;
 
+            // Collect failure reasons from the best result
+            const bestResult = backResult && backResult.confidence > frontResult.confidence ? backResult : frontResult;
+            const failureReasons = bestResult.failureReasons || [];
+            
             console.log('🔬 [OCR DEBUG] Strict matching results:');
             console.log('🔬 [OCR DEBUG] Front strict match:', frontStrict);
             console.log('🔬 [OCR DEBUG] Back strict match:', backStrict);
             console.log('🔬 [OCR DEBUG] Overall strict match:', strictMatch);
+            console.log('🔬 [OCR DEBUG] Failure reasons:', failureReasons);
 
             const autoApproved = strictMatch;
             const verificationStatus = autoApproved ? 'verified' : 'pending_review';
@@ -147,12 +152,22 @@ router.post('/upload-documents-test',
                 });
             }
 
+            // Generate appropriate message based on verification result
+            let message;
+            if (autoApproved) {
+                message = 'Documents verified successfully! Your account is now verified.';
+            } else {
+                if (failureReasons.length > 0) {
+                    message = `Verification failed: ${failureReasons.join(' ')}`;
+                } else {
+                    message = 'Documents uploaded successfully. Admin review is in progress.';
+                }
+            }
+
             // Send response
             res.json({
                 success: true,
-                message: autoApproved 
-                    ? 'Documents verified successfully! Your account is now verified.'
-                    : 'Documents uploaded successfully. Admin review is in progress.',
+                message: message,
                 verificationId: verificationId,
                 results: {
                     front: frontResult,
@@ -162,7 +177,9 @@ router.post('/upload-documents-test',
                 autoApproved: autoApproved,
                 requiresReview: !autoApproved,
                 extractedText: frontResult.extractedText,
-                extractedInfo: frontResult.extractedInfo
+                extractedInfo: frontResult.extractedInfo,
+                failureReasons: failureReasons,
+                confidenceDetails: bestResult.confidenceDetails
             });
 
         } catch (error) {
@@ -260,6 +277,10 @@ router.post('/upload-documents',
             const backStrict = !!(backResult?.extractedInfo?.matches?.name && backResult?.extractedInfo?.matches?.studentId);
             const strictMatch = frontStrict || backStrict;
 
+            // Collect failure reasons from the best result
+            const bestAuthResult = backResult && backResult.confidence > frontResult.confidence ? backResult : frontResult;
+            const authFailureReasons = bestAuthResult.failureReasons || [];
+
             const autoApproved = strictMatch;
             const verificationStatus = autoApproved ? 'verified' : 'pending_review';
 
@@ -281,18 +302,30 @@ router.post('/upload-documents',
                 [verificationStatus, 'document_upload', user.id]
             );
 
+            // Generate appropriate message based on verification result
+            let authMessage;
+            if (autoApproved) {
+                authMessage = 'Documents verified successfully! Your account is now verified.';
+            } else {
+                if (authFailureReasons.length > 0) {
+                    authMessage = `Verification failed: ${authFailureReasons.join(' ')}`;
+                } else {
+                    authMessage = 'Documents uploaded successfully. Admin review is in progress.';
+                }
+            }
+
             // Send response
             res.json({
                 success: true,
-                message: autoApproved 
-                    ? 'Documents verified successfully! Your account is now verified.'
-                    : 'Documents uploaded successfully. Admin review is in progress.',
+                message: authMessage,
                 verificationId: verificationId,
                 results: results,
                 combinedConfidence: combinedConfidence,
                 autoApproved: autoApproved,
                 requiresReview: !autoApproved,
-                status: verificationStatus
+                status: verificationStatus,
+                failureReasons: authFailureReasons,
+                confidenceDetails: bestAuthResult.confidenceDetails
             });
 
         } catch (error) {
